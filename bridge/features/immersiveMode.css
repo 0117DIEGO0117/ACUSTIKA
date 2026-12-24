@@ -1,0 +1,924 @@
+body.acustika-immersive-active {
+  overflow: hidden !important;
+}
+
+#acustika-immersive-root {
+  display: none;
+  pointer-events: none;
+}
+
+body.acustika-immersive-active #acustika-immersive-root {
+  display: block;
+  pointer-events: auto;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  font-family: 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  color: #ffffff;
+  user-select: none;
+}
+
+.sim-overlay {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: sim-fade 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sim-fade {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.sim-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  transition: background 0.85s ease;
+  overflow: hidden;
+}
+
+.sim-backdrop-art {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: cover;
+  filter: blur(88px) saturate(145%) brightness(0.72);
+  opacity: 0.68;
+  transform: scale(1.08);
+  animation: sim-ambient-breathe 16s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes sim-ambient-breathe {
+  0% {
+    transform: scale(1.08) translate3d(-1%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.13) translate3d(1%, 0.8%, 0);
+  }
+}
+
+.sim-backdrop-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(6, 7, 12, calc(var(--sim-dim, 0.18) * 0.72)) 0%,
+    rgba(5, 6, 11, calc(var(--sim-dim, 0.18) + 0.14)) 100%
+  );
+  transition: background 0.3s ease;
+}
+
+.sim-actions {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.sim-actions.visible,
+.sim-actions:hover {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.sim-pill {
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(18, 20, 28, 0.56);
+  backdrop-filter: blur(18px) saturate(150%);
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.sim-pill:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.sim-pill:active {
+  transform: scale(0.96);
+}
+
+.sim-stage {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 52px clamp(32px, 5vw, 88px);
+  display: grid;
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
+  transition: padding-right 0.32s cubic-bezier(0.22, 1, 0.36, 1), gap 0.3s ease;
+}
+
+.sim-stage.shifted {
+  padding-right: clamp(340px, 28vw, 405px);
+}
+
+.sim-stage.layout-cover-left {
+  grid-template-columns: minmax(290px, 40%) minmax(0, 1fr);
+}
+
+.sim-stage.layout-cover-right {
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 40%);
+}
+
+.sim-stage.layout-cover-right .sim-cover-col {
+  order: 2;
+}
+
+.sim-stage.layout-cover-right .sim-lyrics-col {
+  order: 1;
+}
+
+.sim-stage.layout-centered {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: center;
+  gap: 20px;
+  padding-top: 34px;
+  padding-bottom: 32px;
+}
+
+.sim-cover-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 460px;
+  justify-self: center;
+}
+
+.sim-cover-col.compact-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  max-width: 880px;
+  gap: 22px 28px;
+}
+
+.sim-art-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+  transition:
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.35s ease,
+    box-shadow 0.45s ease;
+}
+
+.sim-art-shell.size-small {
+  width: clamp(190px, 21vw, 250px);
+  height: clamp(190px, 21vw, 250px);
+}
+
+.sim-art-shell.size-medium {
+  width: clamp(240px, 27vw, 350px);
+  height: clamp(240px, 27vw, 350px);
+}
+
+.sim-art-shell.size-large {
+  width: clamp(290px, 33vw, 440px);
+  height: clamp(290px, 33vw, 440px);
+}
+
+.compact-row .sim-art-shell.size-small {
+  width: 112px;
+  height: 112px;
+}
+
+.compact-row .sim-art-shell.size-medium {
+  width: 152px;
+  height: 152px;
+}
+
+.compact-row .sim-art-shell.size-large {
+  width: 196px;
+  height: 196px;
+}
+
+.sim-art-shell.shape-rounded {
+  border-radius: 22px;
+}
+
+.sim-art-shell.shape-square {
+  border-radius: 4px;
+}
+
+.sim-art-shell.shape-circle,
+.sim-art-shell.shape-vinyl {
+  border-radius: 50%;
+}
+
+.sim-art-shell.has-glow {
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.56),
+    0 0 64px var(--sim-glow, rgba(169, 191, 255, 0.34));
+}
+
+.sim-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sim-art-img.shape-vinyl {
+  animation: sim-spin 18s linear infinite;
+  animation-play-state: paused;
+}
+
+.sim-art-img.shape-vinyl.spinning {
+  animation-play-state: running;
+}
+
+.sim-vinyl-grooves {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    transparent 24%,
+    rgba(0, 0, 0, 0.24) 25%,
+    transparent 27%,
+    rgba(255, 255, 255, 0.06) 44%,
+    rgba(0, 0, 0, 0.3) 46%,
+    transparent 48%,
+    rgba(255, 255, 255, 0.05) 68%,
+    rgba(0, 0, 0, 0.34) 70%,
+    transparent 72%,
+    rgba(0, 0, 0, 0.62) 94%
+  );
+  border: 3px solid rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.sim-vinyl-center {
+  position: absolute;
+  width: 19%;
+  height: 19%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #0e1017 0 28%,
+    rgba(255, 255, 255, 0.88) 30% 37%,
+    rgba(24, 26, 36, 0.92) 39% 100%
+  );
+  box-shadow: 0 0 14px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
+@keyframes sim-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sim-meta {
+  text-align: center;
+  max-width: 440px;
+}
+
+.compact-row .sim-meta {
+  text-align: left;
+  flex: 1 1 240px;
+}
+
+.sim-title {
+  font-size: clamp(20px, 2.1vw, 28px);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+}
+
+.sim-artist {
+  margin-top: 6px;
+  font-size: clamp(14px, 1.25vw, 17px);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.sim-controls-box {
+  width: 100%;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sim-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sim-time-label {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.65);
+  min-width: 36px;
+  text-align: center;
+}
+
+.sim-slider-wrap {
+  position: relative;
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: height 0.15s ease;
+}
+
+.sim-slider-wrap:hover {
+  height: 7px;
+}
+
+.sim-slider-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sim-accent, #ffffff);
+  pointer-events: none;
+}
+
+.sim-slider-input {
+  position: absolute;
+  inset: -8px 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sim-btns {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.sim-icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.86);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease, color 0.2s ease;
+}
+
+.sim-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.sim-icon-btn:active {
+  transform: scale(0.92);
+}
+
+.sim-icon-btn.active {
+  color: #ff5b79;
+}
+
+.sim-play-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.sim-play-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+  transform: scale(1.04);
+}
+
+/* Lyrics panel */
+.sim-lyrics-col {
+  height: 100%;
+  max-height: calc(100vh - 96px);
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.layout-centered .sim-lyrics-col {
+  max-width: 900px;
+}
+
+.sim-provider-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-bottom: 14px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.sim-provider-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sim-provider-pill:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.sim-provider-pill.active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.sim-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.sim-dot.synced { background: #4ade80; }
+.sim-dot.plain { background: #facc15; }
+.sim-dot.error { background: #f87171; }
+.sim-dot.fetching {
+  background: #60a5fa;
+  animation: sim-pulse 1s ease-in-out infinite;
+}
+
+@keyframes sim-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.sim-lyrics-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 18vh 14px 26vh;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 88%, transparent 100%);
+}
+
+.sim-lyrics-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.sim-lyrics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sim-lyric-line {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.34);
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition:
+    color 0.32s ease,
+    opacity 0.32s ease,
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.32s ease,
+    text-shadow 0.32s ease,
+    background-color 0.2s ease;
+}
+
+.sim-lyric-line.align-left {
+  text-align: left;
+  align-items: flex-start;
+  transform-origin: left center;
+}
+
+.sim-lyric-line.align-center {
+  text-align: center;
+  align-items: center;
+  transform-origin: center center;
+}
+
+.sim-lyric-line.align-right {
+  text-align: right;
+  align-items: flex-end;
+  transform-origin: right center;
+}
+
+.sim-lyric-line.size-normal {
+  font-size: clamp(20px, 2vw, 27px);
+  line-height: 1.35;
+}
+
+.sim-lyric-line.size-large {
+  font-size: clamp(25px, 2.7vw, 37px);
+  line-height: 1.28;
+}
+
+.sim-lyric-line.size-xlarge {
+  font-size: clamp(31px, 3.4vw, 48px);
+  line-height: 1.22;
+}
+
+.sim-lyric-line:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.88);
+  filter: blur(0px) !important;
+}
+
+.sim-lyric-line.line-near {
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.sim-lyric-line.line-previous {
+  color: rgba(255, 255, 255, 0.26);
+}
+
+.sim-lyric-line.line-far {
+  filter: blur(1.5px);
+}
+
+.sim-lyric-line.line-break .sim-lyric-main {
+  opacity: 0.72;
+  letter-spacing: 0.14em;
+}
+
+.sim-lyric-line.active.line-break .sim-lyric-main {
+  animation: sim-note-float 1.8s ease-in-out infinite;
+}
+
+@keyframes sim-note-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.sim-lyric-line.active {
+  color: #ffffff;
+}
+
+.sim-lyric-line.active.theme-glass-glow {
+  transform: scale(1.04);
+  text-shadow: 0 0 28px rgba(255, 255, 255, 0.42);
+}
+
+.sim-lyric-line.active.theme-album-accent {
+  color: var(--sim-accent, #a9bfff);
+  transform: scale(1.05);
+  text-shadow: 0 0 28px var(--sim-glow, rgba(169, 191, 255, 0.45));
+}
+
+.sim-lyric-line.active.theme-karaoke-pop {
+  color: #ffffff;
+  transform: scale(1.085);
+  text-shadow: 0 4px 32px var(--sim-accent-soft, rgba(255, 255, 255, 0.45));
+}
+
+.sim-word {
+  display: inline-block;
+  white-space: pre-wrap;
+  opacity: 0.48;
+  transition: opacity 0.22s ease, transform 0.22s ease, color 0.22s ease;
+}
+
+.sim-word.lit {
+  opacity: 1;
+  color: #ffffff;
+}
+
+.sim-rom {
+  font-size: 0.56em;
+  font-weight: 500;
+  opacity: 0.78;
+  font-style: italic;
+}
+
+.sim-plain-line {
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sim-plain-line.header {
+  margin-top: 12px;
+  font-size: 0.72em !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* Warm frosted glass Customization Sidebar */
+.sim-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.26);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.sim-sidebar-backdrop.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sim-sidebar {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: min(352px, calc(100vw - 32px));
+  z-index: 50;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 17, 24, 0.78);
+  backdrop-filter: blur(28px) saturate(165%);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateX(calc(100% + 28px));
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sim-sidebar.open {
+  transform: translateX(0);
+}
+
+.sim-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sim-sidebar-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.sim-sidebar-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.sim-sidebar-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.sim-sidebar-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.sim-sidebar-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.sim-section {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.sim-section-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sim-accent, rgba(255, 255, 255, 0.6));
+}
+
+.sim-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sim-control-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.sim-segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.sim-seg-btn {
+  padding: 7px 6px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sim-seg-btn:hover {
+  color: #ffffff;
+}
+
+.sim-seg-btn.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+}
+
+.sim-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.sim-toggle-row:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sim-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.sim-toggle-desc {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.sim-switch {
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 2px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  transition: background 0.2s ease;
+}
+
+.sim-switch.on {
+  background: var(--sim-accent, #7c9cff);
+}
+
+.sim-switch-knob {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sim-switch.on .sim-switch-knob {
+  transform: translateX(16px);
+}
+
+.sim-range-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sim-range-val {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.sim-range-input {
+  width: 100%;
+  accent-color: var(--sim-accent, #9cb4ff);
+  cursor: pointer;
+}
+
+.sim-sidebar-footer {
+  padding: 12px 18px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sim-reset-btn {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.sim-reset-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}

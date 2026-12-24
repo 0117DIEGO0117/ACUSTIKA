@@ -1,0 +1,442 @@
+#acustika-mobile-root,
+#acustika-settings-root {
+  display: none;
+  pointer-events: none;
+}
+
+body.acustika-mobile-open #acustika-mobile-root,
+body.acustika-settings-open #acustika-settings-root {
+  display: block;
+  pointer-events: auto;
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000;
+  font-family: 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  color: #f7f8fc;
+}
+
+.sm-backdrop {
+  width: 100vw;
+  height: 100vh;
+  background: rgba(6, 7, 12, 0.74);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.sm-card {
+  width: min(720px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(18, 20, 29, 0.95);
+  backdrop-filter: blur(28px);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65);
+  padding: 22px 24px;
+  box-sizing: border-box;
+}
+
+.sm-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sm-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.sm-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.sm-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sm-body {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+  padding-top: 18px;
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .sm-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sm-qr-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.sm-qr-box {
+  width: 210px;
+  height: 210px;
+  padding: 8px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+}
+
+.sm-qr-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sm-pin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.sm-pin-val {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.sm-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+}
+
+.sm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sm-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.sm-url-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sm-url-code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 13px;
+  user-select: all;
+}
+
+.sm-btn-primary {
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: none;
+  background: #ff4e6a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sm-btn-ghost {
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sm-select,
+.sm-input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.sm-select option {
+  background: #141622;
+}
+
+.sm-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sm-fw-box {
+  border-radius: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sm-fw-box.ok {
+  background: rgba(56, 211, 153, 0.1);
+  border-color: rgba(56, 211, 153, 0.32);
+}
+
+.sm-fw-box.warn {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.42);
+}
+
+.sm-fw-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sm-fw-title {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sm-fw-sub {
+  display: block;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.74);
+  margin-top: 2px;
+}
+
+.sm-fw-err {
+  display: block;
+  font-size: 11px;
+  color: #fca5a5;
+  margin-top: 3px;
+}
+
+.sm-fw-av {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+  color: #fde68a;
+}
+
+.sm-devices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 110px;
+  overflow-y: auto;
+}
+
+.sm-device-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+}
+
+.sm-settings-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+}
+
+.sm-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sm-tab-btn {
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.sm-tab-btn.active {
+  background: rgba(255, 78, 106, 0.28);
+  color: #ffffff;
+}
+
+.sm-eq-panel {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sm-eq-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sm-eq-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.sm-eq-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.sm-eq-col input {
+  width: 100%;
+  accent-color: #ff4e6a;
+}
+
+.sm-range-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sm-range-row input {
+  width: 120px;
+  accent-color: #ff4e6a;
+}
+
+.sm-account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sm-account-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.sm-account-sub {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.68);
+  margin-top: 2px;
+}
+
+.sm-select-compact {
+  width: 170px;
+}
+
+.sm-discord-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sm-discord-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sm-about-card {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.sm-about-meta strong {
+  color: #ffffff;
+}
+
+.sm-about-link {
+  color: #fda4af;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.sm-about-link:hover {
+  text-decoration: underline;
+}

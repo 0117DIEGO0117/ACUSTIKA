@@ -1,0 +1,74 @@
+.acustika-vt-custom #main-panel.ytmusic-player-page {
+  align-items: unset !important;
+}
+
+.acustika-vt-custom #main-panel {
+  position: relative;
+}
+
+.acustika-vt-custom #av-id {
+  display: none !important;
+}
+
+.acustika-vt-wrap {
+  position: absolute;
+  top: 16px;
+  left: 14px;
+  z-index: 30;
+}
+
+.acustika-vt-wrap.align-middle {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.acustika-vt-wrap.align-right {
+  left: auto;
+  right: 14px;
+}
+
+.acustika-vt-pill {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 216px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(20, 22, 32, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(16px);
+  overflow: hidden;
+  user-select: none;
+}
+
+.acustika-vt-pill button {
+  position: relative;
+  z-index: 2;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.acustika-vt-pill button.active {
+  color: #ffffff;
+}
+
+.acustika-vt-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  height: calc(100% - 6px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.acustika-vt-pill.video-active .acustika-vt-thumb {
+  transform: translateX(100%);
+}

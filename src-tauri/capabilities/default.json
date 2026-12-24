@@ -1,0 +1,37 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permite IPC de Acustika exclusivamente desde la sesión oficial de YouTube Music.",
+  "windows": ["main"],
+  "remote": {
+    "urls": ["https://music.youtube.com/*"]
+  },
+  "permissions": [
+    "core:default",
+    "core:window:allow-set-fullscreen",
+    "core:window:allow-is-fullscreen",
+    "core:window:allow-maximize",
+    "core:window:allow-unmaximize",
+    "core:window:allow-minimize",
+    "core:window:allow-close",
+    "core:window:allow-show",
+    "core:window:allow-hide",
+    "core:window:allow-set-focus",
+    "core:window:allow-start-dragging",
+    "allow-get-config",
+    "allow-save-config",
+    "allow-set-fullscreen",
+    "allow-set-always-on-top",
+    "allow-set-zoom",
+    "allow-set-launch-on-startup",
+    "allow-fetch-lyrics",
+    "allow-mobile-get-status",
+    "allow-mobile-authorize-firewall",
+    "allow-mobile-regenerate-pin",
+    "allow-mobile-set-preferred-host",
+    "allow-mobile-set-require-pin",
+    "allow-mobile-revoke-device",
+    "allow-mobile-push-snapshot",
+    "allow-mobile-rpc-response"
+  ]
+}

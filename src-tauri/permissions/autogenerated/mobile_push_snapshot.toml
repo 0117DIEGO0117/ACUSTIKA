@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mobile-push-snapshot"
+description = "Enables the mobile_push_snapshot command without any pre-configured scope."
+commands.allow = ["mobile_push_snapshot"]
+
+[[permission]]
+identifier = "deny-mobile-push-snapshot"
+description = "Denies the mobile_push_snapshot command without any pre-configured scope."
+commands.deny = ["mobile_push_snapshot"]

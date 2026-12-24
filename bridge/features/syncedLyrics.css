@@ -1,0 +1,180 @@
+#tab-renderer[page-type='MUSIC_PAGE_TYPE_TRACK_LYRICS'] > * {
+  display: none !important;
+}
+
+#tab-renderer[page-type='MUSIC_PAGE_TYPE_TRACK_LYRICS'] > #acustika-synced-lyrics-container {
+  display: block !important;
+  height: 100%;
+}
+
+#tab-renderer[page-type='MUSIC_PAGE_TYPE_TRACK_LYRICS'] {
+  scrollbar-width: none;
+}
+
+.acustika-sl-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 10px 4px 24px;
+}
+
+.acustika-sl-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-wrap: wrap;
+}
+
+.acustika-sl-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.acustika-sl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.acustika-sl-pill:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.acustika-sl-pill.active {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.acustika-sl-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.acustika-sl-dot.synced { background: #4ade80; }
+.acustika-sl-dot.plain { background: #facc15; }
+.acustika-sl-dot.error { background: #f87171; }
+.acustika-sl-dot.fetching {
+  background: #60a5fa;
+  animation: acustika-pulse 1s ease-in-out infinite;
+}
+
+@keyframes acustika-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.acustika-sl-retry {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.acustika-sl-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 4px 12vh;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 7%, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 7%, #000 88%, transparent 100%);
+}
+
+.acustika-sl-list::-webkit-scrollbar {
+  display: none;
+}
+
+.acustika-sl-line {
+  cursor: pointer;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1.32;
+  color: rgba(255, 255, 255, 0.34);
+  transform-origin: left center;
+  transform: scale(0.96);
+  transition:
+    color 0.3s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.3s ease,
+    text-shadow 0.3s ease,
+    background-color 0.2s ease;
+}
+
+.acustika-sl-line.far {
+  filter: blur(0.9px);
+}
+
+.acustika-sl-line:hover {
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.05);
+  filter: blur(0px);
+}
+
+.acustika-sl-line.active {
+  color: #ffffff;
+  transform: scale(1.03);
+  text-shadow: 0 0 26px rgba(255, 255, 255, 0.42);
+  animation: acustika-wobble 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes acustika-wobble {
+  0% { transform: scale(0.97) translateX(0); }
+  50% { transform: scale(1.045) translateX(4px); }
+  100% { transform: scale(1.03) translateX(0); }
+}
+
+.acustika-sl-word {
+  display: inline-block;
+  white-space: pre-wrap;
+  opacity: 0.5;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.acustika-sl-word.lit {
+  opacity: 1;
+  color: #ffffff;
+}
+
+.acustika-sl-rom {
+  font-size: 1.38rem;
+  font-weight: 500;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.58);
+  margin-top: 2px;
+}
+
+.acustika-sl-plain {
+  white-space: pre-wrap;
+  font-size: 1.75rem;
+  line-height: 1.68;
+  color: rgba(255, 255, 255, 0.88);
+  padding: 8px 4px;
+}
+
+.acustika-sl-status {
+  padding: 36px 8px;
+  font-size: 1.6rem;
+  color: rgba(255, 255, 255, 0.58);
+}

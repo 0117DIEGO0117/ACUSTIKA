@@ -1,0 +1,397 @@
+import { createEffect, createSignal, For, Show } from 'solid-js';
+import { render } from 'solid-js/web';
+import { APP_AUTHOR, APP_REPO_URL, APP_VERSION } from '../config/defaults';
+import { isGoogleSignedIn, openGoogleAccountLogin } from '../core/playerBridge';
+import { tauriInvoke } from '../core/tauriIpc';
+import type { AcustikaConfig } from '../types';
+import { requestTrackNotificationPermission, togglePictureInPicture } from './playbackHelpers';
+import topMenuCss from './topMenuBar.css?inline';
+
+type MenuKey = 'plugins' | 'options' | 'view' | 'nav' | 'about' | null;
+
+interface MenuItemDef {
+  sep?: boolean;
+  label?: string;
+  checked?: (c: AcustikaConfig) => boolean;
+  hint?: (c: AcustikaConfig) => string;
+  onClick?: () => void;
+}
+
+const START_PAGE_ORDER: AcustikaConfig['startPage'][] = [
+  'default',
+  'explore',
+  'library',
+  'liked',
+  'last',
+];
+
+const START_PAGE_LABELS: Record<AcustikaConfig['startPage'], string> = {
+  default: 'Inicio',
+  explore: 'Explorar',
+  library: 'Biblioteca',
+  liked: 'Me gusta',
+  last: 'Última página',
+};
+
+export function initTopMenuBar(
+  getConfig: () => AcustikaConfig,
+  updateConfig: (fn: (c: AcustikaConfig) => void) => void,
+  actions: {
+    openSettings: () => void;
+    openMobileQr: () => void;
+    openImmersive: () => void;
+    openStage: () => void;
+  },
+): void {
+  if (!document.getElementById('acustika-topmenu-css')) {
+    const st = document.createElement('style');
+    st.id = 'acustika-topmenu-css';
+    st.textContent = topMenuCss;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  const [activeMenu, setActiveMenu] = createSignal<MenuKey>(null);
+
+  createEffect(() => {
+    document.body.classList.toggle('acustika-topmenu', getConfig().showTopMenuBar);
+  });
+
+  const applyZoom = (nextFactor: number) => {
+    const clamped = Math.max(0.5, Math.min(2.0, Math.round(nextFactor * 10) / 10));
+    updateConfig((c) => {
+      c.zoomFactor = clamped;
+    });
+    void tauriInvoke('set_zoom', { factor: clamped }).catch(() => {});
+  };
+
+  const toggleFullscreen = async () => {
+    const isFs = Boolean(document.fullscreenElement);
+    try {
+      await tauriInvoke('set_fullscreen', { enabled: !isFs });
+    } catch {
+      // ignore
+    }
+  };
+
+  window.addEventListener('keydown', (e: KeyboardEvent) => {
+    if (e.key === 'F11') {
+      e.preventDefault();
+      void toggleFullscreen();
+    } else if (e.ctrlKey && !e.shiftKey && !e.altKey) {
+      if (e.key === '=' || e.key === '+') {
+        e.preventDefault();
+        applyZoom(getConfig().zoomFactor + 0.1);
+      } else if (e.key === '-') {
+        e.preventDefault();
+        applyZoom(getConfig().zoomFactor - 0.1);
+      } else if (e.key === '0') {
+        e.preventDefault();
+        applyZoom(1.0);
+      }
+    } else if (e.key === 'Escape' && activeMenu()) {
+      setActiveMenu(null);
+    }
+  });
+
+  window.addEventListener('click', () => setActiveMenu(null));
+
+  const menus: Record<Exclude<MenuKey, null>, () => MenuItemDef[]> = {
+    plugins: () => [
+      {
+        label: 'Vista Liquid Stage',
+        hint: () => 'Shift+L',
+        onClick: actions.openStage,
+      },
+      {
+        label: 'Modo Inmersivo (Letra y Carátula)',
+        hint: () => 'Shift+F',
+        onClick: actions.openImmersive,
+      },
+      {
+        label: 'Control Remoto Móvil (QR)',
+        onClick: actions.openMobileQr,
+      },
+      { sep: true },
+      {
+        label: 'Ecualizador (5 bandas)',
+        checked: (c) => c.equalizer.enabled,
+        onClick: () => updateConfig((c) => (c.equalizer.enabled = !c.equalizer.enabled)),
+      },
+      {
+        label: 'Compresor de audio',
+        checked: (c) => c.audioCompressor,
+        onClick: () => updateConfig((c) => (c.audioCompressor = !c.audioCompressor)),
+      },
+      {
+        label: 'Crossfade entre canciones',
+        checked: (c) => c.crossfade.enabled,
+        onClick: () => updateConfig((c) => (c.crossfade.enabled = !c.crossfade.enabled)),
+      },
+      {
+        label: 'Saltar silencios',
+        checked: (c) => c.skipSilences,
+        onClick: () => updateConfig((c) => (c.skipSilences = !c.skipSilences)),
+      },
+      {
+        label: 'Saltar canciones que no me gustan',
+        checked: (c) => c.skipDisliked,
+        onClick: () => updateConfig((c) => (c.skipDisliked = !c.skipDisliked)),
+      },
+      {
+        label: 'Desactivar reproducción automática',
+        checked: (c) => c.disableAutoplay,
+        onClick: () => updateConfig((c) => (c.disableAutoplay = !c.disableAutoplay)),
+      },
+      {
+        label: 'Notificaciones de canción',
+        checked: (c) => c.notifications,
+        onClick: () => {
+          const next = !getConfig().notifications;
+          if (next) void requestTrackNotificationPermission();
+          updateConfig((c) => (c.notifications = next));
+        },
+      },
+      {
+        label: 'Picture-in-Picture',
+        onClick: () => void togglePictureInPicture(),
+      },
+      {
+        label: 'Reloj en barra superior',
+        checked: (c) => c.showClock,
+        onClick: () => updateConfig((c) => (c.showClock = !c.showClock)),
+      },
+      { sep: true },
+      {
+        label: 'Bloqueador de anuncios (No rastrear)',
+        checked: (c) => c.adblocker,
+        onClick: () => updateConfig((c) => (c.adblocker = !c.adblocker)),
+      },
+      {
+        label: 'Ajustador de calidad de vídeo',
+        checked: (c) => c.qualityChanger,
+        onClick: () => updateConfig((c) => (c.qualityChanger = !c.qualityChanger)),
+      },
+      {
+        label: 'Alternador de vídeo (Canción / Video)',
+        checked: (c) => c.videoToggle.enabled,
+        onClick: () => updateConfig((c) => (c.videoToggle.enabled = !c.videoToggle.enabled)),
+      },
+      {
+        label: 'Tema de color según álbum',
+        checked: (c) => c.albumColorTheme.enabled,
+        onClick: () =>
+          updateConfig((c) => (c.albumColorTheme.enabled = !c.albumColorTheme.enabled)),
+      },
+      {
+        label: 'Desenfocar barra de navegación',
+        checked: (c) => c.blurNavBar,
+        onClick: () => updateConfig((c) => (c.blurNavBar = !c.blurNavBar)),
+      },
+      {
+        label: 'Modo ambiente',
+        checked: (c) => c.ambientMode.enabled,
+        onClick: () => updateConfig((c) => (c.ambientMode.enabled = !c.ambientMode.enabled)),
+      },
+      {
+        label: 'Reproductor transparente',
+        checked: (c) => c.transparentPlayer.enabled,
+        onClick: () =>
+          updateConfig((c) => (c.transparentPlayer.enabled = !c.transparentPlayer.enabled)),
+      },
+      {
+        label: 'Discord Rich Presence',
+        checked: (c) => c.discord.enabled,
+        onClick: () => updateConfig((c) => (c.discord.enabled = !c.discord.enabled)),
+      },
+      {
+        label: 'Amuse API local (:9863)',
+        checked: (c) => c.amuseEnabled,
+        onClick: () => updateConfig((c) => (c.amuseEnabled = !c.amuseEnabled)),
+      },
+    ],
+
+    options: () => [
+      {
+        label: 'Reanudar última canción al iniciar',
+        checked: (c) => c.resumeOnStart,
+        onClick: () => updateConfig((c) => (c.resumeOnStart = !c.resumeOnStart)),
+      },
+      {
+        label: 'Página de inicio',
+        hint: (c) => START_PAGE_LABELS[c.startPage],
+        onClick: () =>
+          updateConfig((c) => {
+            const idx = (START_PAGE_ORDER.indexOf(c.startPage) + 1) % START_PAGE_ORDER.length;
+            c.startPage = START_PAGE_ORDER[idx];
+          }),
+      },
+      {
+        label: 'Liquid Stage automático en reproductor',
+        checked: (c) => c.stageVisuals.enabled,
+        onClick: () =>
+          updateConfig((c) => (c.stageVisuals.enabled = !c.stageVisuals.enabled)),
+      },
+      { sep: true },
+      {
+        label: 'Siempre al frente',
+        checked: (c) => c.alwaysOnTop,
+        onClick: () => {
+          const next = !getConfig().alwaysOnTop;
+          updateConfig((c) => (c.alwaysOnTop = next));
+          void tauriInvoke('set_always_on_top', { enabled: next }).catch(() => {});
+        },
+      },
+      {
+        label: 'Ocultar menú',
+        checked: (c) => !c.showTopMenuBar,
+        onClick: () => updateConfig((c) => (c.showTopMenuBar = !c.showTopMenuBar)),
+      },
+      {
+        label: 'Iniciar al iniciar sesión (Windows)',
+        checked: (c) => c.launchOnStartup,
+        onClick: () => {
+          const next = !getConfig().launchOnStartup;
+          updateConfig((c) => (c.launchOnStartup = next));
+          void tauriInvoke('set_launch_on_startup', { enabled: next }).catch(() => {});
+        },
+      },
+      {
+        label: 'Minimizar a bandeja al cerrar',
+        checked: (c) => c.tray,
+        onClick: () => updateConfig((c) => (c.tray = !c.tray)),
+      },
+      { sep: true },
+      {
+        label: 'Configuración completa · Acustika',
+        onClick: actions.openSettings,
+      },
+    ],
+
+    view: () => [
+      { label: 'Recargar', hint: () => 'Ctrl+R', onClick: () => location.reload() },
+      {
+        label: 'Forzar la recarga',
+        onClick: () => {
+          window.location.href = window.location.href;
+        },
+      },
+      { sep: true },
+      {
+        label: 'Acercar',
+        hint: () => 'Ctrl++',
+        onClick: () => applyZoom(getConfig().zoomFactor + 0.1),
+      },
+      {
+        label: 'Alejar',
+        hint: () => 'Ctrl+-',
+        onClick: () => applyZoom(getConfig().zoomFactor - 0.1),
+      },
+      {
+        label: 'Tamaño actual',
+        hint: (c) => `${Math.round(c.zoomFactor * 100)}%`,
+        onClick: () => applyZoom(1.0),
+      },
+      { sep: true },
+      {
+        label: 'Alternar pantalla completa',
+        hint: () => 'F11',
+        onClick: () => void toggleFullscreen(),
+      },
+    ],
+
+    nav: () => [
+      { label: 'Atrás', onClick: () => history.back() },
+      { label: 'Adelante', onClick: () => history.forward() },
+      {
+        label: 'Ir a Inicio (YouTube Music)',
+        onClick: () => {
+          window.location.href = 'https://music.youtube.com/';
+        },
+      },
+      { sep: true },
+      {
+        label: isGoogleSignedIn() ? 'Cambiar cuenta de Google' : 'Iniciar sesión con Google',
+        onClick: () => openGoogleAccountLogin(isGoogleSignedIn()),
+      },
+    ],
+
+    about: () => [
+      { label: `Acustika v${APP_VERSION}`, onClick: actions.openSettings },
+      { label: `Creado por ${APP_AUTHOR}`, onClick: actions.openSettings },
+      { sep: true },
+      {
+        label: 'Abrir repositorio en GitHub',
+        onClick: () => window.open(APP_REPO_URL, '_blank', 'noopener,noreferrer'),
+      },
+    ],
+  };
+
+  let mount = document.getElementById('acustika-topmenu-root');
+  if (!mount) {
+    mount = document.createElement('div');
+    mount.id = 'acustika-topmenu-root';
+    document.body.appendChild(mount);
+  }
+
+  const tabs: ReadonlyArray<{ key: Exclude<MenuKey, null>; label: string }> = [
+    { key: 'plugins', label: 'Complementos' },
+    { key: 'options', label: 'Opciones' },
+    { key: 'view', label: 'Ver' },
+    { key: 'nav', label: 'Navegación' },
+    { key: 'about', label: 'Acerca de' },
+  ];
+
+  render(
+    () => (
+      <div class="tmb-bar" on:click={(e) => e.stopPropagation()}>
+        <For each={tabs}>
+          {(tab) => (
+            <div class="tmb-menu-wrap">
+              <button
+                class="tmb-menu-btn"
+                classList={{ open: activeMenu() === tab.key }}
+                on:click={() => setActiveMenu((cur) => (cur === tab.key ? null : tab.key))}
+                on:mouseenter={() => {
+                  if (activeMenu() !== null) setActiveMenu(tab.key);
+                }}
+                type="button"
+              >
+                {tab.label}
+              </button>
+
+              <Show when={activeMenu() === tab.key}>
+                <div class="tmb-dropdown">
+                  <For each={menus[tab.key]()}>
+                    {(item) => (
+                      <Show when={!item.sep} fallback={<div class="tmb-sep" />}>
+                        <button
+                          class="tmb-item"
+                          on:click={() => {
+                            item.onClick?.();
+                            setActiveMenu(null);
+                          }}
+                          type="button"
+                        >
+                          <span class="tmb-item-left">
+                            <span class="tmb-check">
+                              {item.checked?.(getConfig()) ? '✓' : ''}
+                            </span>
+                            <span>{item.label}</span>
+                          </span>
+                          <Show when={item.hint}>
+                            {(h) => <span class="tmb-hint">{h()(getConfig())}</span>}
+                          </Show>
+                        </button>
+                      </Show>
+                    )}
+                  </For>
+                </div>
+              </Show>
+            </div>
+          )}
+        </For>
+      </div>
+    ),
+    mount,
+  );
+}

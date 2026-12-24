@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mobile-regenerate-pin"
+description = "Enables the mobile_regenerate_pin command without any pre-configured scope."
+commands.allow = ["mobile_regenerate_pin"]
+
+[[permission]]
+identifier = "deny-mobile-regenerate-pin"
+description = "Denies the mobile_regenerate_pin command without any pre-configured scope."
+commands.deny = ["mobile_regenerate_pin"]
