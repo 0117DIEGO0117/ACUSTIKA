@@ -10,10 +10,11 @@ import {
   searchYtmCatalog,
 } from '../core/playerBridge';
 import type {
+  AcustikaConfig,
+  AudioEnergySnapshot,
   RemoteBrowseItem,
   RemoteQueueItem,
   SongInfo,
-  AcustikaConfig,
   StageLayout,
   StageMaterial,
   StageOtherSongs,
@@ -23,6 +24,8 @@ import type {
 import { DEFAULT_PALETTE, extractSongPalette, type SongPalette } from '../utils/palette';
 import { romanizeLine } from '../utils/romanize';
 import { fetchAllLyrics, LYRICS_PROVIDERS, lyricsStore } from './lyricsStore';
+import { mobileModalOpen } from './mobileRemoteModal';
+import { settingsOpen } from './settingsModal';
 import {
   createStageBackdropController,
   resolveStageColors,
@@ -97,6 +100,8 @@ export function initStageMode(
   onCmd: (action: string, payload?: Record<string, unknown>) => void,
   onOpenMobileQr: () => void,
   onOpenSettings: () => void,
+  getAudioEnergy?: () => AudioEnergySnapshot,
+  onOpenChanged?: (open: boolean) => void,
 ): {
   open: (force?: boolean, collapseYtmOnClose?: boolean) => void;
 } {
@@ -129,6 +134,7 @@ export function initStageMode(
     setStageOpenState(target);
     document.body.classList.toggle('acustika-stage-open', target);
     backdropCtrl?.setActive(target);
+    onOpenChanged?.(target);
 
     if (target) {
       setPopoverOpen(false);
@@ -189,11 +195,12 @@ export function initStageMode(
       const tag = (document.activeElement?.tagName ?? '').toLowerCase();
       if (tag === 'input' || tag === 'textarea') return;
       e.preventDefault();
-      e.stopPropagation();
+      e.stopImmediatePropagation();
       toggle(undefined, true);
     } else if (e.key === 'Escape' && stageOpen()) {
+      if (settingsOpen() || mobileModalOpen()) return;
       e.preventDefault();
-      e.stopPropagation();
+      e.stopImmediatePropagation();
       if (popoverOpen()) setPopoverOpen(false);
       else if (drawerMode() !== 'none') setDrawerMode('none');
       else toggle(false, true);
@@ -415,7 +422,7 @@ export function initStageMode(
             class="st-canvas"
             ref={(el) => {
               backdropCtrl?.destroy();
-              backdropCtrl = createStageBackdropController(el);
+              backdropCtrl = createStageBackdropController(el, getAudioEnergy);
               backdropCtrl.setParams({
                 material: getConfig().stageVisuals.material,
                 colors: resolvedColors(),
@@ -561,6 +568,30 @@ export function initStageMode(
                   Acceder
                 </button>
               </Show>
+
+              <button
+                class="st-icon-flat"
+                on:click={() => window.__acustikaOpenAudioEq?.()}
+                title="Ecualizador y Audio FX (Alt+E)"
+                type="button"
+              >
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+                </svg>
+              </button>
+
+              <button
+                class="st-icon-flat"
+                on:click={() => window.__acustikaOpenVisualMenu?.(false)}
+                title="Apariencias y Visualizaciones (Shift+V)"
+                type="button"
+              >
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z" />
+                  <path d="M4 12l8 4.5 8-4.5" />
+                  <path d="M4 16.5L12 21l8-4.5" />
+                </svg>
+              </button>
 
               <button
                 class="st-icon-flat"

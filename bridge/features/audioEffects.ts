@@ -1,4 +1,4 @@
-import type { AcustikaConfig, YtMusicPlayerApi } from '../types';
+import type { AcustikaConfig, AudioEnergySnapshot, YtMusicPlayerApi } from '../types';
 
 export const EQ_BAND_FREQUENCIES = [60, 230, 910, 3600, 14000] as const;
 export const EQ_BAND_LABELS = ['60 Hz', '230 Hz', '910 Hz', '3.6 kHz', '14 kHz'] as const;
@@ -49,14 +49,48 @@ export async function listAudioOutputDevices(
     }));
 }
 
+export interface AudioEffectsController {
+  sync: () => void;
+  onTrackChanged: (videoId: string) => void;
+  setVisualizerActive: (active: boolean) => void;
+  sampleAudioEnergy: () => AudioEnergySnapshot;
+  destroy: () => void;
+}
+
+const ZERO_SPECTRUM: number[] = Array(16).fill(0);
+
+const ZERO_ENERGY: AudioEnergySnapshot = {
+  bass: 0,
+  mid: 0,
+  treble: 0,
+  energy: 0,
+  beat: 0,
+  spectrum: ZERO_SPECTRUM,
+};
+
+const BAND_EDGES: ReadonlyArray<[number, number]> = [
+  [0, 2],
+  [2, 4],
+  [4, 6],
+  [6, 9],
+  [9, 13],
+  [13, 18],
+  [18, 25],
+  [25, 34],
+  [34, 46],
+  [46, 62],
+  [62, 82],
+  [82, 108],
+  [108, 140],
+  [140, 180],
+  [180, 230],
+  [230, 300],
+];
+
 export function createAudioEffectsController(
   getConfig: () => AcustikaConfig,
   getPlayerApi: () => YtMusicPlayerApi | null,
-): {
-  sync: () => void;
-  onTrackChanged: (videoId: string) => void;
-  destroy: () => void;
-} {
+): AudioEffectsController {
   let ctx: AudioCtxWithSink | null = null;
   let boundVideo: HTMLVideoElement | null = null;
   let source: MediaElementAudioSourceNode | null = null;
@@ -65,11 +99,20 @@ export function createAudioEffectsController(
   let crossfadeGain: GainNode | null = null;
   let analyser: AnalyserNode | null = null;
   let timeDomainBuf: Float32Array<ArrayBuffer> | null = null;
+  let freqBuf: Uint8Array<ArrayBuffer> | null = null;
 
   let compressorActive = false;
+  let visualizerActive = false;
   let lastVideoId = '';
   let fadingOutForVid = '';
   let silentStreak = 0;
+
+  let smoothBass = 0;
+  let smoothMid = 0;
+  let smoothTreble = 0;
+  let rollingBassAvg = 0;
+  let beatEnvelope = 0;
+  const smoothSpectrum = Array<number>(16).fill(0);
 
   const ensureGraph = (): boolean => {
     const video = document.querySelector<HTMLVideoElement>('video');
@@ -110,7 +153,9 @@ export function createAudioEffectsController(
 
       analyser = ctx.createAnalyser();
       analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.72;
       timeDomainBuf = new Float32Array(analyser.fftSize);
+      freqBuf = new Uint8Array(analyser.frequencyBinCount);
 
       // Default chain without compressor
       connectChain(false);
@@ -173,7 +218,8 @@ export function createAudioEffectsController(
       cfg.audioCompressor ||
       cfg.crossfade.enabled ||
       cfg.skipSilences ||
-      Boolean(cfg.audioOutputDevice.trim());
+      Boolean(cfg.audioOutputDevice.trim()) ||
+      (visualizerActive && cfg.visualizers.audioReactive);
 
     if (!needsDsp && !ctx) return;
     if (!ensureGraph()) return;
@@ -258,9 +304,83 @@ export function createAudioEffectsController(
     }
   }, 150);
 
+  const setVisualizerActive = (active: boolean) => {
+    visualizerActive = active;
+    if (active && getConfig().visualizers.audioReactive) {
+      ensureGraph();
+    }
+  };
+
+  const sampleAudioEnergy = (): AudioEnergySnapshot => {
+    if (!getConfig().visualizers.audioReactive) {
+      return ZERO_ENERGY;
+    }
+    const video = document.querySelector<HTMLVideoElement>('video');
+    if (!video || video.paused || video.muted || !analyser || !freqBuf) {
+      smoothBass *= 0.85;
+      smoothMid *= 0.85;
+      smoothTreble *= 0.85;
+      beatEnvelope *= 0.82;
+      for (let b = 0; b < 16; b++) smoothSpectrum[b] *= 0.82;
+      return {
+        bass: smoothBass,
+        mid: smoothMid,
+        treble: smoothTreble,
+        energy: Math.min(1, smoothBass * 0.55 + smoothMid * 0.35 + smoothTreble * 0.1),
+        beat: beatEnvelope,
+        spectrum: smoothSpectrum,
+      };
+    }
+
+    if (ctx?.state === 'suspended') {
+      void ctx.resume().catch(() => {});
+    }
+
+    analyser.getByteFrequencyData(freqBuf);
+    const avgSlice = (start: number, end: number) => {
+      const hi = Math.min(freqBuf!.length, end);
+      if (hi <= start) return 0;
+      let sum = 0;
+      for (let i = start; i < hi; i++) sum += freqBuf![i];
+      return sum / ((hi - start) * 255);
+    };
+
+    const rawBass = avgSlice(0, 4);
+    const rawMid = avgSlice(4, 46);
+    const rawTreble = avgSlice(46, 210);
+
+    for (let b = 0; b < 16; b++) {
+      const [s, e] = BAND_EDGES[b];
+      const v = avgSlice(s, e);
+      smoothSpectrum[b] = smoothSpectrum[b] * 0.45 + v * 0.55;
+    }
+
+    smoothBass = smoothBass * 0.58 + rawBass * 0.42;
+    smoothMid = smoothMid * 0.62 + rawMid * 0.38;
+    smoothTreble = smoothTreble * 0.65 + rawTreble * 0.35;
+
+    if (rawBass > rollingBassAvg + 0.08 && rawBass > 0.24) {
+      beatEnvelope = Math.min(1, Math.max(beatEnvelope, 0.55) + (rawBass - rollingBassAvg) * 1.4);
+    } else {
+      beatEnvelope *= 0.86;
+    }
+    rollingBassAvg = rollingBassAvg * 0.92 + rawBass * 0.08;
+
+    return {
+      bass: smoothBass,
+      mid: smoothMid,
+      treble: smoothTreble,
+      energy: Math.min(1, smoothBass * 0.55 + smoothMid * 0.35 + smoothTreble * 0.1),
+      beat: beatEnvelope,
+      spectrum: smoothSpectrum,
+    };
+  };
+
   return {
     sync,
     onTrackChanged,
+    setVisualizerActive,
+    sampleAudioEnergy,
     destroy: () => {
       window.clearInterval(tickTimer);
       if (ctx) {

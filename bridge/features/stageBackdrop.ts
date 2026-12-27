@@ -1,4 +1,4 @@
-import type { StageMaterial } from '../types';
+import type { AudioEnergySnapshot, StageMaterial } from '../types';
 import type { SongPalette } from '../utils/palette';
 
 export type RgbTuple = [number, number, number];
@@ -231,6 +231,7 @@ function rgba(rgb: RgbTuple, alpha: number): string {
 
 export function createStageBackdropController(
   canvas: HTMLCanvasElement,
+  getEnergy?: () => AudioEnergySnapshot,
 ): StageBackdropController {
   const ctx = canvas.getContext('2d', { alpha: false });
   let params: StageBackdropRenderParams = {
@@ -292,8 +293,13 @@ export function createStageBackdropController(
     const dt = Math.min(0.06, Math.max(0.008, (now - lastTs) / 1000));
     lastTs = now;
 
+    const energy = getEnergy?.();
+    const bassBoost = energy ? energy.bass * 0.55 + energy.beat * 0.45 : 0;
+    const midBoost = energy ? energy.mid * 0.45 : 0;
+
     const motionScale =
-      (params.isPlaying ? 1.0 : 0.42) * Math.max(0.25, Math.min(2.0, params.intensity));
+      (params.isPlaying ? 1.0 + bassBoost * 0.85 : 0.42) *
+      Math.max(0.25, Math.min(2.0, params.intensity));
     phase += dt * motionScale;
 
     const lerpRate = Math.min(1, dt * 3.2);
@@ -318,22 +324,22 @@ export function createStageBackdropController(
     ctx.globalCompositeOperation = 'screen';
     const orb1X = w * (0.28 + Math.sin(phase * 0.55) * 0.16);
     const orb1Y = h * (0.44 + Math.cos(phase * 0.42) * 0.18);
-    drawOrb(ctx, orb1X, orb1Y, minDim * 0.85, curHighlight, 0.62);
+    drawOrb(ctx, orb1X, orb1Y, minDim * (0.85 + bassBoost * 0.24), curHighlight, Math.min(0.88, 0.62 + bassBoost * 0.22));
 
     const orb2X = w * (0.74 + Math.cos(phase * 0.37) * 0.15);
     const orb2Y = h * (0.58 + Math.sin(phase * 0.49) * 0.2);
-    drawOrb(ctx, orb2X, orb2Y, minDim * 0.9, curMid, 0.58);
+    drawOrb(ctx, orb2X, orb2Y, minDim * (0.9 + midBoost * 0.18), curMid, Math.min(0.82, 0.58 + midBoost * 0.18));
 
     const orb3X = w * (0.52 + Math.sin(phase * 0.28 + 1.4) * 0.24);
     const orb3Y = h * (0.22 + Math.cos(phase * 0.33 + 0.7) * 0.14);
-    drawOrb(ctx, orb3X, orb3Y, minDim * 0.72, boostRgb(curHighlight, 1.15), 0.38);
+    drawOrb(ctx, orb3X, orb3Y, minDim * (0.72 + bassBoost * 0.2), boostRgb(curHighlight, 1.15), Math.min(0.65, 0.38 + bassBoost * 0.2));
 
     if (params.material === 'water') {
       // Animated wave interference bands and caustic filaments
       for (let band = 0; band < 4; band++) {
         ctx.beginPath();
         const baseY = h * (0.22 + band * 0.2);
-        const amp = minDim * (0.045 + band * 0.01);
+        const amp = minDim * (0.045 + band * 0.01 + bassBoost * 0.025);
         const freq = 2.6 + band * 0.7;
         const speed = phase * (1.1 + band * 0.25);
 

@@ -45,7 +45,7 @@ export function initMobileRemoteModal(): {
     (e: KeyboardEvent) => {
       if (e.key === 'Escape' && mobileModalOpen()) {
         e.preventDefault();
-        e.stopPropagation();
+        e.stopImmediatePropagation();
         toggle(false);
       }
     },

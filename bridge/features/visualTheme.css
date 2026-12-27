@@ -222,3 +222,188 @@ body.acustika-seekbar-theme #progress-bar.ytmusic-player-bar {
   background: #38d399;
   box-shadow: 0 0 8px rgba(56, 211, 153, 0.9);
 }
+
+/* ===================================================
+   MAIN WINDOW GLASS STYLES (Liquid Glass / Crystal / Aurora)
+   =================================================== */
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-app::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 52% at 18% 12%, rgba(var(--acustika-album-color, 118, 72, 224), 0.32), transparent 72%),
+    radial-gradient(56% 52% at 86% 24%, rgba(56, 189, 248, 0.16), transparent 70%),
+    radial-gradient(60% 48% at 54% 96%, rgba(var(--acustika-album-color, 255, 78, 106), 0.24), transparent 72%);
+  transition: background 0.9s ease;
+}
+
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora),
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-app,
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-browse-response,
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) #browse-page {
+  background: transparent !important;
+}
+
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-browse-response .background-gradient.ytmusic-browse-response {
+  opacity: 0.38 !important;
+}
+
+body.acustika-main-aurora ytmusic-app::before {
+  background:
+    radial-gradient(64% 52% at 16% 18%, rgba(168, 85, 247, 0.28), transparent 70%),
+    radial-gradient(56% 54% at 84% 26%, rgba(34, 211, 238, 0.22), transparent 70%),
+    radial-gradient(64% 48% at 50% 94%, rgba(var(--acustika-album-color, 236, 72, 153), 0.26), transparent 72%);
+}
+
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-nav-bar #nav-bar-background {
+  background: rgba(14, 16, 26, var(--acustika-transparent-opacity, 0.44)) !important;
+  backdrop-filter: blur(var(--acustika-glass-blur, 26px)) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(var(--acustika-glass-blur, 26px)) saturate(175%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-search-box .search-container {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 999px !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 22px rgba(0, 0, 0, 0.22) !important;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-search-box[opened] .search-container,
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-search-box .search-container:hover {
+  background: rgba(255, 255, 255, 0.11) !important;
+  border-color: rgba(var(--acustika-album-color, 255, 255, 255), 0.48) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 28px rgba(0, 0, 0, 0.34) !important;
+}
+
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) #mini-guide-background,
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) #guide-wrapper {
+  background: rgba(12, 14, 22, calc(var(--acustika-transparent-opacity, 0.45) * 0.72)) !important;
+  backdrop-filter: blur(var(--acustika-glass-blur, 26px)) saturate(165%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) tp-yt-paper-item.ytmusic-guide-entry-renderer {
+  border-radius: 12px !important;
+  transition: background 0.18s ease, transform 0.16s ease !important;
+}
+
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-guide-entry-renderer[active] tp-yt-paper-item.ytmusic-guide-entry-renderer {
+  background: rgba(255, 255, 255, 0.11) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-chip-cloud-chip-renderer a.ytmusic-chip-cloud-chip-renderer {
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.075) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  backdrop-filter: blur(16px) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease !important;
+}
+
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-chip-cloud-chip-renderer a.ytmusic-chip-cloud-chip-renderer:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  transform: translateY(-1px);
+}
+
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-chip-cloud-chip-renderer[is-selected] a.ytmusic-chip-cloud-chip-renderer {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #0d0f16 !important;
+}
+
+/* Album & video cards: rounded elevated glass polish */
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-two-row-item-renderer {
+  border-radius: 14px;
+  padding: 6px;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease;
+}
+
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-two-row-item-renderer:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 30px rgba(0, 0, 0, 0.32);
+}
+
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-two-row-item-renderer ytmusic-thumbnail-renderer,
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-two-row-item-renderer yt-img-shadow {
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-responsive-list-item-renderer {
+  border-radius: 10px !important;
+  transition: background 0.16s ease !important;
+}
+
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-responsive-list-item-renderer:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+
+/* Liquid Glass bottom Player Bar & Album Art */
+body:is(.acustika-main-liquid, .acustika-main-aurora) ytmusic-player-bar,
+body:is(.acustika-main-liquid, .acustika-main-aurora) #player-bar-background {
+  background: color-mix(
+    in srgb,
+    rgba(16, 18, 28, var(--acustika-transparent-opacity, 0.56)) 78%,
+    rgba(var(--acustika-album-color, 118, 72, 224), 0.38) 22%
+  ) !important;
+  backdrop-filter: blur(var(--acustika-glass-blur, 28px)) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(var(--acustika-glass-blur, 28px)) saturate(185%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 -14px 36px rgba(0, 0, 0, 0.42) !important;
+}
+
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-player-bar .thumbnail-image-wrapper,
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-player-bar .image.ytmusic-player-bar {
+  border-radius: 10px !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Crystal Transparent floating detached dock */
+body.acustika-main-crystal ytmusic-player-bar {
+  bottom: 12px !important;
+  left: 16px !important;
+  right: 16px !important;
+  width: calc(100vw - 32px) !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  background: color-mix(
+    in srgb,
+    rgba(18, 20, 32, calc(var(--acustika-transparent-opacity, 0.5) * 0.72)) 80%,
+    rgba(var(--acustika-album-color, 96, 165, 250), 0.25) 20%
+  ) !important;
+  backdrop-filter: blur(36px) saturate(195%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(195%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 18px 46px rgba(0, 0, 0, 0.52) !important;
+}
+
+body.acustika-main-crystal #player-bar-background {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  border: none !important;
+}
+
+body.acustika-main-crystal ytmusic-browse-response {
+  padding-bottom: 24px;
+}
+
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) ytmusic-menu-popup-renderer,
+body:is(.acustika-main-liquid, .acustika-main-crystal, .acustika-main-aurora) tp-yt-paper-dialog {
+  background: rgba(16, 18, 28, 0.78) !important;
+  backdrop-filter: blur(28px) saturate(175%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.6) !important;
+}

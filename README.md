@@ -10,11 +10,17 @@ Creado por **Diego ([@0117DIEGO0117](https://github.com/0117DIEGO0117))**.
 
 - **Base nativa en Rust (`Tauri v2` + `Edge WebView2`):** binario compacto e instalador Setup liviano (~`2.5 MiB`), sin duplicar Chromium ni Node.js en tiempo de ejecución.
 - **Cuenta real de Google:** navegación directa sobre `https://music.youtube.com` con cookies nativas del sistema y apertura de enlaces externos en el navegador predeterminado.
-- **Efectos visuales y reproductor:**
-  - **Vista Liquid Stage (`Shift + L`):** interfaz flotante para el reproductor principal con barra superior e inferior estilo cápsula *Liquid Glass*, reloj *wireframe*, carrusel 3D interactivo, letra cinética enfocada y selector con materiales **Liquid Glass**, **Water** (ondas y caústicas interactivas) y **Fluido**, además de 14 temas de color.
-  - Color dinámico extraído de la portada (`albumColorTheme`) aplicado al fondo y barra de progreso.
-  - Resplandor ambiente (`ambientMode`), barra de navegación difuminada y reproductor translúcido.
-  - Selector **Canción / Video** y selector de calidad directamente en el reproductor.
+- **Efectos visuales, estilos principales y 8 apariencias en vivo (`Ctrl + K` / `Shift + V`):**
+  - **Estilos de ventana principal:** **Liquid Glass** (predeterminado), **Cristal Transparente** (reproductor tipo cápsula flotante), **Aurora Neón** y **Clásico**, con control de transparencia y color dinámico extraído de la portada (`albumColorTheme`).
+  - **Modo Inmersivo (`Shift + F` · `Alt + 1`):** vinilo giratorio, romanización, alineación y fondo ambiental reactivo.
+  - **Liquid Stage (`Shift + L` · `Alt + 2`):** cápsula flotante con materiales **Liquid Glass**, **Water** (ondas y caústicas interactivas), **Fluido**, carrusel 3D y 14 temas de color.
+  - **Depth 3D · Aurora (`Alt + 3`):** recorrido cinético 3D en planos de profundidad con frases cortas y cortinas de aurora reactivas al audio.
+  - **Papel Match-Cut (`Alt + 4`):** hoja editorial cálida en fibra de papel con resaltador centrado y modo **Párrafo** alternable.
+  - **iPod Studio 3D (`Alt + 5`):** Click Wheel interactiva, carcasas intercambiables, mini-vinilo en *Now Playing* y espectro LED FFT de 16 bandas reales.
+  - **Escenarios Vivos (`Alt + 6`):** **Atardecer** con girasoles, **Noche** estrellada, **Ciudad** cyberpunk nocturna y paleta del **Álbum**.
+  - **iPhone LockScreen · Live (`Alt + 7`):** pantalla de bloqueo estilo iOS con *Dynamic Island* expandible, reloj/fecha reales, letra en notificaciones apiladas o sobre la portada, widget con espectro FFT, linterna volumétrica de fondo y vista en marco iPhone 3D o pantalla completa.
+  - **Acceso universal al Audio y EQ (`Alt + E`):** abre el ecualizador y efectos encima de cualquier visualización (`F8` rota apariencias en ciclo).
+  - Selector **Canción / Video** inteligente (se oculta automáticamente en pistas de solo audio) y selector de calidad en el reproductor.
   - Ocultado de botones de *Upgrade* / *Me gusta*, mini reloj en barra superior y bandeja del sistema (*Tray*) opcional.
 - **Audio FX y reproducción inteligente:**
   - **Ecualizador de 5 bandas** con presets (*Plano*, *Graves +*, *Pop*, *Rock*, *Voz clara*, *Modo noche*) y **Compresor dinámico** vía Web Audio.
@@ -41,7 +47,7 @@ acustika/
 ├── bridge/                     # Frontend inyectado en WebView2 (TypeScript + SolidJS)
 │   ├── config/defaults.ts      # Valores iniciales y metadatos de la app
 │   ├── core/                   # IPC Tauri, adblocker, puente reproductor y parsers YTM
-│   ├── features/               # Vista Liquid Stage, Modo Inmersivo, letras, temas y modales
+│   ├── features/               # Escenas (Aurora, Papel, iPod, Escenarios, LockScreen), Stage, Inmersivo y modales
 │   ├── utils/                  # Parser LRC, extracción de paleta y romanización
 │   └── main.tsx                # Punto de entrada y ciclo de vida en WebView2
 ├── src-tauri/                  # Backend nativo en Rust

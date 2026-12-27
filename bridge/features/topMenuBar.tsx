@@ -3,7 +3,7 @@ import { render } from 'solid-js/web';
 import { APP_AUTHOR, APP_REPO_URL, APP_VERSION } from '../config/defaults';
 import { isGoogleSignedIn, openGoogleAccountLogin } from '../core/playerBridge';
 import { tauriInvoke } from '../core/tauriIpc';
-import type { AcustikaConfig } from '../types';
+import type { AcustikaConfig, VisualModeId } from '../types';
 import { requestTrackNotificationPermission, togglePictureInPicture } from './playbackHelpers';
 import topMenuCss from './topMenuBar.css?inline';
 
@@ -33,14 +33,28 @@ const START_PAGE_LABELS: Record<AcustikaConfig['startPage'], string> = {
   last: 'Última página',
 };
 
+const MAIN_STYLE_ORDER: AcustikaConfig['mainStyle'][] = [
+  'liquid-glass',
+  'crystal-transparent',
+  'frosted-aurora',
+  'classic',
+];
+
+const MAIN_STYLE_LABELS: Record<AcustikaConfig['mainStyle'], string> = {
+  'liquid-glass': 'Liquid Glass',
+  'crystal-transparent': 'Cristal Transparente',
+  'frosted-aurora': 'Aurora Neón',
+  classic: 'Clásico',
+};
+
 export function initTopMenuBar(
   getConfig: () => AcustikaConfig,
   updateConfig: (fn: (c: AcustikaConfig) => void) => void,
   actions: {
     openSettings: () => void;
     openMobileQr: () => void;
-    openImmersive: () => void;
-    openStage: () => void;
+    openVisualMenu: () => void;
+    switchMode: (mode: VisualModeId) => void;
   },
 ): void {
   if (!document.getElementById('acustika-topmenu-css')) {
@@ -98,15 +112,53 @@ export function initTopMenuBar(
   const menus: Record<Exclude<MenuKey, null>, () => MenuItemDef[]> = {
     plugins: () => [
       {
+        label: 'Menú de Apariencias y Comandos',
+        hint: () => 'Shift+V',
+        onClick: actions.openVisualMenu,
+      },
+      { sep: true },
+      {
         label: 'Vista Liquid Stage',
         hint: () => 'Shift+L',
-        onClick: actions.openStage,
+        onClick: () => actions.switchMode('stage'),
       },
       {
-        label: 'Modo Inmersivo (Letra y Carátula)',
+        label: 'Modo Inmersivo (Vinilo y Letra)',
         hint: () => 'Shift+F',
-        onClick: actions.openImmersive,
+        onClick: () => actions.switchMode('immersive'),
       },
+      {
+        label: 'Depth 3D · Aurora',
+        hint: () => 'Alt+3',
+        onClick: () => actions.switchMode('aurora3d'),
+      },
+      {
+        label: 'Papel Match-Cut / Libro',
+        hint: () => 'Alt+4',
+        onClick: () => actions.switchMode('book'),
+      },
+      {
+        label: 'iPod Studio 3D',
+        hint: () => 'Alt+5',
+        onClick: () => actions.switchMode('ipod'),
+      },
+      {
+        label: 'Escenarios Vivos (Atardecer / Noche / Ciudad)',
+        hint: () => 'Alt+6',
+        onClick: () => actions.switchMode('sunset'),
+      },
+      {
+        label: 'Audio y Ecualizador (5 bandas)',
+        hint: () => 'Alt+E',
+        onClick: () => window.__acustikaOpenAudioEq?.(),
+      },
+      {
+        label: 'Visualizaciones reactivas al audio',
+        checked: (c) => c.visualizers.audioReactive,
+        onClick: () =>
+          updateConfig((c) => (c.visualizers.audioReactive = !c.visualizers.audioReactive)),
+      },
+      { sep: true },
       {
         label: 'Control Remoto Móvil (QR)',
         onClick: actions.openMobileQr,
@@ -223,6 +275,15 @@ export function initTopMenuBar(
           updateConfig((c) => {
             const idx = (START_PAGE_ORDER.indexOf(c.startPage) + 1) % START_PAGE_ORDER.length;
             c.startPage = START_PAGE_ORDER[idx];
+          }),
+      },
+      {
+        label: 'Estilo de ventana principal',
+        hint: (c) => MAIN_STYLE_LABELS[c.mainStyle || 'liquid-glass'],
+        onClick: () =>
+          updateConfig((c) => {
+            const idx = (MAIN_STYLE_ORDER.indexOf(c.mainStyle || 'liquid-glass') + 1) % MAIN_STYLE_ORDER.length;
+            c.mainStyle = MAIN_STYLE_ORDER[idx];
           }),
       },
       {

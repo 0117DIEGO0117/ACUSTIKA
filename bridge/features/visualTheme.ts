@@ -77,10 +77,19 @@ export function applyConfigClasses(cfg: AcustikaConfig): void {
     'acustika-seekbar-theme',
     cfg.albumColorTheme.enabled && cfg.albumColorTheme.enableSeekbar,
   );
+  const style = cfg.mainStyle || 'liquid-glass';
+  b.classList.toggle('acustika-main-liquid', style === 'liquid-glass');
+  b.classList.toggle('acustika-main-crystal', style === 'crystal-transparent');
+  b.classList.toggle('acustika-main-aurora', style === 'frosted-aurora');
+  b.classList.toggle('acustika-main-classic', style === 'classic');
 
   document.documentElement.style.setProperty(
     '--acustika-transparent-opacity',
     String(cfg.transparentPlayer.opacity),
+  );
+  document.documentElement.style.setProperty(
+    '--acustika-glass-blur',
+    style === 'crystal-transparent' ? '34px' : style === 'liquid-glass' ? '26px' : '22px',
   );
   applyAlbumPalette(lastPalette, cfg);
 }

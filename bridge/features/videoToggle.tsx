@@ -6,7 +6,8 @@ import cssText from './videoToggle.css?inline';
 let cssAdded = false;
 let mountNode: HTMLDivElement | null = null;
 let disposeRender: (() => void) | null = null;
-const [visible, setVisible] = createSignal(true);
+let resyncTimers: number[] = [];
+const [visible, setVisible] = createSignal(false);
 const [videoShown, setVideoShown] = createSignal(false);
 const [alignMode, setAlignMode] = createSignal<'left' | 'middle' | 'right'>('left');
 
@@ -23,6 +24,27 @@ export function initVideoToggle(
     (document.head || document.documentElement).appendChild(style);
   }
 
+  const clearResyncTimers = () => {
+    for (const id of resyncTimers) window.clearTimeout(id);
+    resyncTimers = [];
+  };
+
+  const getNativeAvToggle = () => document.querySelector<HTMLElement>('ytmusic-av-toggle');
+
+  const nativeSwitchAvailable = (): boolean => {
+    const av = getNativeAvToggle();
+    return Boolean(av && !av.hasAttribute('toggle-disabled'));
+  };
+
+  const hasRenderableVideo = (): boolean => {
+    const details = playerApi.getPlayerResponse?.()?.videoDetails;
+    const videoEl = document.querySelector<HTMLVideoElement>('#movie_player video, video');
+    const hasDims = Boolean(videoEl && videoEl.videoWidth > 0 && videoEl.videoHeight > 0);
+    if (hasDims) return true;
+    if (!details) return false;
+    return details.musicVideoType !== 'MUSIC_VIDEO_TYPE_ATV';
+  };
+
   const applyModeClasses = () => {
     const cfg = getConfig();
     setAlignMode(cfg.videoToggle.align);
@@ -30,44 +52,80 @@ export function initVideoToggle(
       'acustika-vt-custom',
       cfg.videoToggle.enabled && cfg.videoToggle.mode === 'custom',
     );
+    const av = getNativeAvToggle();
     if (!cfg.videoToggle.enabled || cfg.videoToggle.mode === 'disabled') {
-      document.querySelector('ytmusic-av-toggle')?.setAttribute('toggle-disabled', '');
+      av?.setAttribute('toggle-disabled', '');
     } else if (cfg.videoToggle.mode === 'native') {
-      document.querySelector('ytmusic-av-toggle')?.removeAttribute('toggle-disabled');
+      av?.removeAttribute('toggle-disabled');
     }
   };
   applyModeClasses();
 
-  const applyVideoState = (showVideo: boolean, persist = true) => {
-    setVideoShown(showVideo);
+  const applyVideoState = (showVideo: boolean, persist = true, fromUserClick = false) => {
+    // Never hide cover art to expose an empty black audio-only container
+    const canSwitchNative = nativeSwitchAvailable();
+    const effectiveShow = showVideo && (hasRenderableVideo() || canSwitchNative);
+
+    setVideoShown(effectiveShow);
     if (persist) {
       updateConfig((c) => {
-        c.videoToggle.hideVideo = !showVideo;
+        c.videoToggle.hideVideo = !effectiveShow;
       });
     }
+
+    if (fromUserClick && canSwitchNative) {
+      const btnSelector = effectiveShow
+        ? 'ytmusic-av-toggle .video-button, ytmusic-av-toggle button[aria-label*="Video"]'
+        : 'ytmusic-av-toggle .song-button, ytmusic-av-toggle button[aria-label*="Canción"], ytmusic-av-toggle button[aria-label*="Song"]';
+      document.querySelector<HTMLElement>(btnSelector)?.click();
+      window.setTimeout(syncOnTrack, 250);
+      window.setTimeout(syncOnTrack, 900);
+    }
+
     const player = document.querySelector<HTMLElement>('ytmusic-player');
     if (player) {
-      player.style.margin = showVideo ? '' : 'auto 0px';
-      player.setAttribute('playback-mode', showVideo ? 'OMV_PREFERRED' : 'ATV_PREFERRED');
+      player.style.margin = effectiveShow ? '' : 'auto 0px';
+      player.setAttribute('playback-mode', effectiveShow ? 'OMV_PREFERRED' : 'ATV_PREFERRED');
     }
+
     const sv = document.querySelector<HTMLElement>('#song-video.ytmusic-player');
     const si = document.querySelector<HTMLElement>('#song-image');
-    if (sv) sv.style.display = showVideo ? 'block' : 'none';
-    if (si) si.style.display = showVideo ? 'none' : 'block';
+    const videoEl = document.querySelector<HTMLVideoElement>('#movie_player video, video');
+    const videoHasFrames = Boolean(videoEl && videoEl.videoWidth > 0);
+    // Keep cover image visible until the underlying video actually has decoded frames
+    const showRealVideoBox = effectiveShow && videoHasFrames;
+    if (sv) sv.style.display = showRealVideoBox ? 'block' : 'none';
+    if (si) si.style.display = showRealVideoBox ? 'none' : 'block';
     window.dispatchEvent(new Event('resize'));
+  };
+
+  const attachVideoListener = () => {
+    const videoEl = document.querySelector<HTMLVideoElement>('#movie_player video, video');
+    if (videoEl && !videoEl.dataset.acustikaVtBound) {
+      videoEl.dataset.acustikaVtBound = '1';
+      videoEl.addEventListener('loadedmetadata', syncOnTrack);
+      videoEl.addEventListener('loadeddata', syncOnTrack);
+    }
   };
 
   const syncOnTrack = () => {
     applyModeClasses();
+    attachVideoListener();
     const cfg = getConfig();
     if (!cfg.videoToggle.enabled || cfg.videoToggle.mode !== 'custom') {
       setVisible(false);
       return;
     }
-    const details = playerApi.getPlayerResponse?.()?.videoDetails;
-    if (!details) return;
 
-    if (details.musicVideoType === 'MUSIC_VIDEO_TYPE_ATV') {
+    const details = playerApi.getPlayerResponse?.()?.videoDetails;
+    if (!details) {
+      setVisible(false);
+      applyVideoState(false, false);
+      return;
+    }
+
+    const canShowToggle = nativeSwitchAvailable() || hasRenderableVideo();
+    if (!canShowToggle) {
       setVisible(false);
       applyVideoState(false, false);
     } else {
@@ -82,6 +140,14 @@ export function initVideoToggle(
     }
   };
 
+  const scheduleTrackResync = () => {
+    clearResyncTimers();
+    syncOnTrack();
+    for (const delay of [200, 700, 1500]) {
+      resyncTimers.push(window.setTimeout(syncOnTrack, delay));
+    }
+  };
+
   const ensureMounted = () => {
     const target = document.querySelector('#song-video.ytmusic-player');
     if (!target || mountNode?.isConnected) return;
@@ -89,8 +155,9 @@ export function initVideoToggle(
     mountNode?.remove();
 
     mountNode = document.createElement('div');
-    mountNode.className = 'acustika-vt-wrap';
+    mountNode.className = 'acustika-vt-host';
     target.after(mountNode);
+    attachVideoListener();
 
     disposeRender = render(
       () => (
@@ -104,14 +171,14 @@ export function initVideoToggle(
               <div class="acustika-vt-thumb" />
               <button
                 classList={{ active: !videoShown() }}
-                on:click={() => applyVideoState(false, true)}
+                on:click={() => applyVideoState(false, true, true)}
                 type="button"
               >
                 Canción
               </button>
               <button
                 classList={{ active: videoShown() }}
-                on:click={() => applyVideoState(true, true)}
+                on:click={() => applyVideoState(true, true, true)}
                 type="button"
               >
                 Video
@@ -125,9 +192,9 @@ export function initVideoToggle(
   };
 
   ensureMounted();
-  syncOnTrack();
+  scheduleTrackResync();
   document.addEventListener('videodatachange', () => {
     ensureMounted();
-    syncOnTrack();
+    scheduleTrackResync();
   });
 }

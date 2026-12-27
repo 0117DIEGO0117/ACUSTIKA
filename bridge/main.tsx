@@ -11,9 +11,9 @@ import {
 import { tauriInvoke } from './core/tauriIpc';
 import { registerTrustedTypesPolicy } from './core/trustedTypes';
 import { immersiveOpen, initImmersiveMode } from './features/immersiveMode';
-import { createAudioEffectsController } from './features/audioEffects';
+import { createAudioEffectsController, type AudioEffectsController } from './features/audioEffects';
 import { fetchAllLyrics } from './features/lyricsStore';
-import { initMobileRemoteModal, mobileStatus } from './features/mobileRemoteModal';
+import { initMobileRemoteModal, mobileModalOpen, mobileStatus } from './features/mobileRemoteModal';
 import modalsCss from './features/modals.css?inline';
 import {
   checkAndSkipDisliked,
@@ -23,18 +23,24 @@ import {
   resumeLastSongIfConfigured,
 } from './features/playbackHelpers';
 import { initQualitySelector } from './features/qualitySelector';
-import { initSettingsModal } from './features/settingsModal';
+import { initSceneVisualizers } from './features/sceneVisualizers';
+import { initSettingsModal, settingsOpen } from './features/settingsModal';
 import { initStageMode, stageOpen } from './features/stageMode';
 import { initSyncedLyricsTab } from './features/syncedLyrics';
 import { initTopMenuBar } from './features/topMenuBar';
 import { initVideoToggle } from './features/videoToggle';
+import {
+  initVisualSwitcherModal,
+  VISUAL_MODES,
+  visualMenuOpen,
+} from './features/visualSwitcherModal';
 import {
   applyAlbumPalette,
   applyConfigClasses,
   injectVisualThemeCss,
   syncAmbientMode,
 } from './features/visualTheme';
-import type { SongInfo, AcustikaConfig, YtMusicPlayerApi } from './types';
+import type { AcustikaConfig, SongInfo, VisualModeId, YtMusicPlayerApi } from './types';
 import { extractSongPalette } from './utils/palette';
 
 (function bootstrapAcustikaBridge() {
@@ -101,6 +107,7 @@ import { extractSongPalette } from './utils/palette';
   const [timeMs, setTimeMs] = createSignal(0);
   const [playing, setPlaying] = createSignal(false);
   const [liked, setLiked] = createSignal(false);
+  const [sceneMode, setSceneMode] = createSignal<VisualModeId>('normal');
 
   // Install ad-pruning immediately BEFORE page scripts execute
   installAdblocker(() => config().adblocker);
@@ -110,7 +117,7 @@ import { extractSongPalette } from './utils/palette';
   let lastThumbUrl = '';
   let saveTimer: number | null = null;
 
-  let audioFx: ReturnType<typeof createAudioEffectsController> | null = null;
+  let audioFx: AudioEffectsController | null = null;
 
   const updateConfig = (mutator: (draft: AcustikaConfig) => void) => {
     const draft = structuredClone(config());
@@ -193,7 +200,122 @@ import { extractSongPalette } from './utils/palette';
       }
     };
 
-    const immersiveCtrl = initImmersiveMode(
+    const activeVisualMode = (): VisualModeId =>
+      immersiveOpen() ? 'immersive' : stageOpen() ? 'stage' : sceneMode();
+
+    const syncAudioVisualizerState = () => {
+      audioFx?.setVisualizerActive(activeVisualMode() !== 'normal');
+    };
+
+    const setSceneOnly = (next: VisualModeId) => {
+      const isScene =
+        next === 'aurora3d' ||
+        next === 'book' ||
+        next === 'ipod' ||
+        next === 'sunset' ||
+        next === 'lockscreen';
+      setSceneMode(isScene ? next : 'normal');
+    };
+
+    // Placeholder references resolved right after component mounts below
+    let immersiveCtrl!: ReturnType<typeof initImmersiveMode>;
+    let stageCtrl!: ReturnType<typeof initStageMode>;
+    let visualSwitcher!: ReturnType<typeof initVisualSwitcherModal>;
+
+    const switchVisualMode = (target: VisualModeId, withToast = false) => {
+      if (target !== 'immersive' && immersiveOpen()) {
+        void immersiveCtrl.toggle(false);
+      }
+      if (target !== 'stage' && stageOpen()) {
+        stageCtrl.open(false, false);
+      }
+      setSceneOnly(target);
+      if (target === 'immersive') {
+        void immersiveCtrl.toggle(true);
+      } else if (target === 'stage') {
+        stageCtrl.open(true);
+      }
+      syncAudioVisualizerState();
+      if (withToast) {
+        const meta = VISUAL_MODES.find((m) => m.id === target);
+        if (meta) visualSwitcher.showToast(`${meta.title} · ${meta.shortcut}`);
+      }
+    };
+
+    const cycleVisualMode = (step: 1 | -1) => {
+      const idx = VISUAL_MODES.findIndex((m) => m.id === activeVisualMode());
+      const curIdx = idx >= 0 ? idx : 0;
+      const nextIdx = (curIdx + step + VISUAL_MODES.length) % VISUAL_MODES.length;
+      switchVisualMode(VISUAL_MODES[nextIdx].id, true);
+    };
+
+    const toggleOsFullscreen = async () => {
+      try {
+        await tauriInvoke('set_fullscreen', { enabled: !document.fullscreenElement });
+      } catch {
+        // ignore fullscreen failure
+      }
+    };
+
+    // Registered before individual mode keydown handlers so Esc & menu stack cleanly
+    window.addEventListener(
+      'keydown',
+      (e: KeyboardEvent) => {
+        const el = document.activeElement as HTMLElement | null;
+        const tag = (el?.tagName ?? '').toLowerCase();
+        const isTyping =
+          tag === 'input' || tag === 'textarea' || el?.isContentEditable === true;
+
+        if (e.ctrlKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          visualSwitcher.open(undefined, true);
+          return;
+        }
+
+        if (e.key === 'Escape') {
+          if (visualMenuOpen()) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            visualSwitcher.open(false, false);
+            return;
+          }
+          if (!settingsOpen() && !mobileModalOpen() && !immersiveOpen() && !stageOpen() && sceneMode() !== 'normal') {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            switchVisualMode('normal');
+            return;
+          }
+        }
+
+        if (isTyping) return;
+
+        if (e.shiftKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'v') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          visualSwitcher.open(undefined, true);
+        } else if (e.key === 'F8' && !e.ctrlKey && !e.altKey) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          cycleVisualMode(e.shiftKey ? -1 : 1);
+        } else if (e.altKey && !e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'e') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          window.__acustikaOpenAudioEq?.();
+        } else if (e.altKey && !e.ctrlKey && !e.shiftKey && e.key >= '0' && e.key <= '7') {
+          const modeIdx = Number(e.key);
+          const target = VISUAL_MODES[modeIdx]?.id;
+          if (target) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            switchVisualMode(target, true);
+          }
+        }
+      },
+      true,
+    );
+
+    immersiveCtrl = initImmersiveMode(
       () => playerApi,
       song,
       config,
@@ -205,9 +327,16 @@ import { extractSongPalette } from './utils/palette';
         window.__acustikaPlayerCmd?.(action, payload);
       },
       () => mobileModal.open(true),
+      (open) => {
+        if (open) {
+          if (stageOpen()) stageCtrl.open(false, false);
+          setSceneMode('normal');
+        }
+        syncAudioVisualizerState();
+      },
     );
 
-    const stageCtrl = initStageMode(
+    stageCtrl = initStageMode(
       () => playerApi,
       song,
       config,
@@ -219,13 +348,53 @@ import { extractSongPalette } from './utils/palette';
       },
       () => mobileModal.open(true),
       () => settingsModal.open(true),
+      () => audioFx!.sampleAudioEnergy(),
+      (open) => {
+        if (open) {
+          if (immersiveOpen()) void immersiveCtrl.toggle(false);
+          setSceneMode('normal');
+        }
+        syncAudioVisualizerState();
+      },
     );
-    window.__acustikaOpenStage = () => stageCtrl.open(true);
+
+    visualSwitcher = initVisualSwitcherModal({
+      getMode: activeVisualMode,
+      getConfig: config,
+      updateConfig,
+      onSelectMode: (m) => switchVisualMode(m, false),
+      onCycleNext: () => cycleVisualMode(1),
+      onOpenSettings: () => settingsModal.open(true),
+      onOpenMobileQr: () => mobileModal.open(true),
+      onCmd: (action) => window.__acustikaPlayerCmd?.(action),
+      onToggleFullscreen: () => void toggleOsFullscreen(),
+    });
+
+    initSceneVisualizers({
+      getMode: activeVisualMode,
+      getPlayerApi: () => playerApi,
+      getSong: song,
+      getConfig: config,
+      updateConfig,
+      getTimeMs: timeMs,
+      getPlaying: playing,
+      onCmd: (action, payload) => window.__acustikaPlayerCmd?.(action, payload),
+      getAudioEnergy: () => audioFx!.sampleAudioEnergy(),
+      onOpenMenu: () => visualSwitcher.open(true, false),
+      onCycleNext: () => cycleVisualMode(1),
+      onExit: () => switchVisualMode('normal'),
+    });
+
+    window.__acustikaOpenStage = () => switchVisualMode('stage');
+    window.__acustikaOpenVisualMenu = (focusSearch = true) =>
+      visualSwitcher.open(true, focusSearch);
+    window.__acustikaSwitchVisualMode = (m) => switchVisualMode(m, true);
+
     initTopMenuBar(config, updateConfig, {
       openSettings: () => settingsModal.open(true),
       openMobileQr: () => mobileModal.open(true),
-      openImmersive: () => void immersiveCtrl.toggle(),
-      openStage: () => stageCtrl.open(true),
+      openVisualMenu: () => visualSwitcher.open(true, false),
+      switchMode: (m) => switchVisualMode(m, true),
     });
 
     const onPlayerReady = (api: YtMusicPlayerApi) => {
@@ -289,9 +458,8 @@ import { extractSongPalette } from './utils/palette';
 
       mountPlayerBarActions(
         () => mobileModal.open(),
-        () => void immersiveCtrl.toggle(),
         () => settingsModal.open(),
-        () => stageCtrl.open(undefined, true),
+        () => visualSwitcher.open(undefined, false),
       );
 
       // Sync Stage View automatically with YTM's main player page state
@@ -322,9 +490,8 @@ import { extractSongPalette } from './utils/palette';
 
     const mountPlayerBarActions = (
       onMobile: () => void,
-      onImmersive: () => void,
       onSettings: () => void,
-      onStage: () => void,
+      onVisualMenu: () => void,
     ) => {
       const inject = () => {
         const pbTarget = document.querySelector('#right-controls .right-controls-buttons');
@@ -382,32 +549,19 @@ import { extractSongPalette } from './utils/palette';
               </button>
               <button
                 class="acustika-pb-btn"
-                classList={{ 'acustika-pb-active': immersiveOpen() }}
+                classList={{ 'acustika-pb-active': activeVisualMode() !== 'normal' }}
                 on:click={(e: MouseEvent) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  onImmersive();
+                  onVisualMenu();
                 }}
-                title="Modo Inmersivo (Shift+F)"
+                title="Apariencias y Comandos (Shift+V / Ctrl+K)"
                 type="button"
               >
                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
-                </svg>
-              </button>
-              <button
-                class="acustika-pb-btn"
-                classList={{ 'acustika-pb-active': stageOpen() }}
-                on:click={(e: MouseEvent) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  onStage();
-                }}
-                title="Vista Liquid Stage (Shift+L)"
-                type="button"
-              >
-                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path d="M12 2.5C8.5 7 6 10.2 6 13.8a6 6 0 0 0 12 0C18 10.2 15.5 7 12 2.5Z" />
+                  <path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z" />
+                  <path d="M4 12l8 4.5 8-4.5" />
+                  <path d="M4 16.5L12 21l8-4.5" />
                 </svg>
               </button>
             </>

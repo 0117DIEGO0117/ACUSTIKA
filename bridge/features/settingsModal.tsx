@@ -26,7 +26,7 @@ interface ToggleSettingItem {
 export function initSettingsModal(
   getConfig: () => AcustikaConfig,
   updateConfig: (fn: (c: AcustikaConfig) => void) => void,
-): { open: (force?: boolean) => void } {
+): { open: (force?: boolean, tab?: SettingsTab) => void } {
   const [activeTab, setActiveTab] = createSignal<SettingsTab>('general');
   const [outputDevices, setOutputDevices] = createSignal<AudioOutputOption[]>([]);
 
@@ -35,8 +35,9 @@ export function initSettingsModal(
     setOutputDevices(list);
   };
 
-  const toggle = (force?: boolean) => {
+  const toggle = (force?: boolean, tab?: SettingsTab) => {
     const target = typeof force === 'boolean' ? force : !settingsOpen();
+    if (tab) setActiveTab(tab);
     setSettingsOpen(target);
     document.body.classList.toggle('acustika-settings-open', target);
     if (target) {
@@ -49,7 +50,7 @@ export function initSettingsModal(
     (e: KeyboardEvent) => {
       if (e.key === 'Escape' && settingsOpen()) {
         e.preventDefault();
-        e.stopPropagation();
+        e.stopImmediatePropagation();
         toggle(false);
       }
     },
@@ -57,6 +58,7 @@ export function initSettingsModal(
   );
 
   window.__acustikaOpenSettings = () => toggle(true);
+  window.__acustikaOpenAudioEq = () => toggle(true, 'audio');
 
   let mount = document.querySelector<HTMLDivElement>('#acustika-settings-root');
   if (!mount) {
@@ -106,6 +108,13 @@ export function initSettingsModal(
   ];
 
   const appearanceToggles: readonly ToggleSettingItem[] = [
+    {
+      label: 'Visualizaciones reactivas al audio (graves y beat en tiempo real)',
+      get: (c) => c.visualizers.audioReactive,
+      set: (c, v) => {
+        c.visualizers.audioReactive = v;
+      },
+    },
     {
       label: 'Vista Liquid Stage automática en reproductor principal',
       get: (c) => c.stageVisuals.enabled,
@@ -357,6 +366,62 @@ export function initSettingsModal(
 
             <Show when={activeTab() === 'appearance'}>
               <div class="sm-settings-grid">
+                <div class="sm-account-row">
+                  <div>
+                    <div class="sm-account-title">Apariencias y Visualizaciones (Shift+V / Ctrl+K)</div>
+                    <div class="sm-account-sub">
+                      Inmersivo, Liquid Stage, Depth 3D Aurora, Modo Libro, iPod Retro y Sunset Sky
+                    </div>
+                  </div>
+                  <button
+                    class="sm-btn-primary"
+                    on:click={() => {
+                      toggle(false);
+                      window.__acustikaOpenVisualMenu?.(false);
+                    }}
+                    type="button"
+                  >
+                    Elegir vista
+                  </button>
+                </div>
+
+                <label class="sm-toggle-row">
+                  <span>Estilo visual en ventana principal</span>
+                  <select
+                    class="sm-select sm-select-compact"
+                    onChange={(e) =>
+                      updateConfig((c) => {
+                        c.mainStyle = e.currentTarget.value as AcustikaConfig['mainStyle'];
+                      })
+                    }
+                    value={getConfig().mainStyle}
+                  >
+                    <option value="liquid-glass">Liquid Glass (Predeterminado)</option>
+                    <option value="crystal-transparent">Cristal Transparente (Dock flotante)</option>
+                    <option value="frosted-aurora">Aurora Neón</option>
+                    <option value="classic">Clásico / Nativo</option>
+                  </select>
+                </label>
+
+                <div class="sm-toggle-row">
+                  <span>Transparencia de vidrio y barras ({Math.round(getConfig().transparentPlayer.opacity * 100)}%)</span>
+                  <div class="sm-range-row">
+                    <input
+                      max="0.92"
+                      min="0.18"
+                      onInput={(e) => {
+                        const val = Number(e.currentTarget.value);
+                        updateConfig((c) => {
+                          c.transparentPlayer.opacity = val;
+                        });
+                      }}
+                      step="0.02"
+                      type="range"
+                      value={getConfig().transparentPlayer.opacity}
+                    />
+                  </div>
+                </div>
+
                 <label class="sm-toggle-row">
                   <span>Material visual en Stage</span>
                   <select

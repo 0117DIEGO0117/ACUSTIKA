@@ -1,0 +1,575 @@
+/* iPhone LockScreen · Live Stage (Alt+7) */
+.ls-stage {
+  position: relative;
+  z-index: 10;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1400px;
+}
+
+.ls-device {
+  position: relative;
+  width: min(370px, 86vw);
+  height: min(760px, calc(100vh - 70px));
+  border-radius: 52px;
+  padding: 13px;
+  background: linear-gradient(148deg, #4b4744 0%, #242120 38%, #151414 70%, #3a3633 100%);
+  box-shadow:
+    0 34px 96px rgba(0, 0, 0, 0.78),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.2),
+    inset 0 2px 12px rgba(255, 255, 255, 0.14);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--ls-tilt-x, 0deg)) rotateY(var(--ls-tilt-y, 0deg))
+    scale(var(--ls-beat-scale, 1));
+  transition:
+    width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.18s ease-out;
+}
+
+/* Panoramic Fullscreen iOS Lock Screen Mode */
+.ls-stage.frame-fullscreen .ls-device {
+  width: min(94vw, 1140px);
+  height: min(90vh, 720px);
+  border-radius: 34px;
+  padding: 0;
+  background: transparent;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ls-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 40px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 20px 10px;
+  box-sizing: border-box;
+  color: #ffffff;
+  background: rgba(16, 14, 15, 0.55);
+  backdrop-filter: blur(26px) saturate(150%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.ls-stage.frame-fullscreen .ls-screen {
+  border-radius: 34px;
+  padding: 18px 34px 14px;
+  background: rgba(14, 13, 18, 0.44);
+}
+
+/* Blurred album art ambient wallpaper inside iOS screen */
+.ls-wallpaper {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: cover;
+  filter: blur(48px) saturate(165%) brightness(0.62);
+  transform: scale(calc(1.06 + var(--ls-bass, 0) * 0.08));
+  transition: transform 0.2s ease-out;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ls-screen-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 50% 38%, transparent 15%, rgba(10, 9, 12, 0.52) 100%),
+    linear-gradient(180deg, rgba(8, 8, 12, 0.32) 0%, transparent 25%, rgba(8, 8, 12, 0.58) 100%);
+  pointer-events: none;
+}
+
+/* Top Status Bar & Dynamic Island */
+.ls-statusbar {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.ls-carrier {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.ls-status-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ls-battery {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.92);
+  color: #111111;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.ls-island {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  height: 28px;
+  min-width: 110px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #060608;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  transition:
+    min-width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.28s ease;
+}
+
+.ls-island.expanded {
+  min-width: 178px;
+  max-width: 210px;
+  height: 36px;
+  top: 7px;
+  padding: 0 12px;
+}
+
+.ls-stage.frame-fullscreen .ls-island.expanded {
+  min-width: 260px;
+  max-width: 340px;
+  height: 44px;
+  top: 10px;
+}
+
+.ls-island-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.ls-island.expanded .ls-island-thumb {
+  width: 26px;
+  height: 26px;
+}
+
+.ls-island-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.ls-island-eq span {
+  width: 2.5px;
+  border-radius: 2px;
+  background: var(--ls-accent, #fbbf24);
+  transition: height 0.08s linear;
+}
+
+.ls-island-title {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 132px;
+}
+
+/* Top Clock Row (matching screenshot: "2:59  Dom dic 27") */
+.ls-clock-row {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.42);
+}
+
+.ls-time {
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.ls-date {
+  font-size: clamp(19px, 2.3vw, 25px);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.84);
+  text-transform: capitalize;
+}
+
+/* Center Stage: Cover Art + Live Activity Notification Stack OR Lyric Overlay */
+.ls-main-grid {
+  position: relative;
+  z-index: 4;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.ls-stage.frame-fullscreen .ls-main-grid.has-notif {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 36px;
+  width: min(940px, 100%);
+  margin: 0 auto;
+  align-items: center;
+}
+
+.ls-stage.frame-fullscreen .ls-main-grid:not(.has-notif) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ls-art-btn {
+  position: relative;
+  width: min(232px, 62vw);
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 22px;
+  background: rgba(20, 20, 24, 0.65);
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.56),
+    0 0 0 1px rgba(255, 255, 255, 0.14);
+  transform: scale(calc(1 + var(--ls-beat, 0) * 0.038));
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.ls-stage.frame-fullscreen .ls-art-btn {
+  width: min(320px, 34vw);
+}
+
+.ls-art-btn:hover {
+  box-shadow:
+    0 26px 56px rgba(0, 0, 0, 0.72),
+    0 0 36px var(--ls-glow, rgba(251, 191, 36, 0.38));
+}
+
+.ls-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: filter 0.35s ease, transform 0.35s ease;
+}
+
+.ls-art-btn.cover-lyrics .ls-art-img {
+  filter: blur(12px) brightness(0.45) saturate(135%);
+  transform: scale(1.08);
+}
+
+.ls-art-overlay-lyrics {
+  position: absolute;
+  inset: 0;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.ls-cover-phrase {
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 800;
+  line-height: 1.18;
+  color: #ffffff;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.68);
+  animation: ls-spring-in 0.34s cubic-bezier(0.18, 1.28, 0.38, 1);
+}
+
+.ls-cover-sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+/* Innovative iOS Live Activity Notification Lyric Stack */
+.ls-notif-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.ls-notif-card {
+  position: relative;
+  padding: 10px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(28, 26, 30, 0.56);
+  backdrop-filter: blur(28px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 14px 34px rgba(0, 0, 0, 0.38);
+  animation: ls-spring-in 0.36s cubic-bezier(0.18, 1.28, 0.38, 1);
+}
+
+.ls-notif-card.upcoming {
+  opacity: 0.56;
+  transform: scale(0.96);
+  padding: 7px 14px;
+  background: rgba(24, 22, 26, 0.42);
+  animation: none;
+}
+
+.ls-notif-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.ls-notif-phrase {
+  font-size: clamp(15px, 1.65vw, 21px);
+  font-weight: 700;
+  line-height: 1.24;
+  color: #ffffff;
+}
+
+.ls-stage.frame-fullscreen .ls-notif-phrase {
+  font-size: clamp(22px, 2.4vw, 32px);
+}
+
+.ls-notif-card.upcoming .ls-notif-phrase {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+@keyframes ls-spring-in {
+  0% {
+    opacity: 0.25;
+    transform: translateY(14px) scale(0.92);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+/* Authentic iOS Lock Screen Glass Media Widget (matching screenshot) */
+.ls-media-widget {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 13px 16px 12px;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(34, 32, 36, 0.56);
+  backdrop-filter: blur(32px) saturate(185%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 16px 40px rgba(0, 0, 0, 0.48);
+  box-sizing: border-box;
+}
+
+.ls-widget-top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ls-widget-meta {
+  min-width: 0;
+  text-align: center;
+  padding-left: 22px;
+}
+
+.ls-widget-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ls-widget-artist {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.68);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ls-widget-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 18px;
+}
+
+.ls-widget-wave span {
+  width: 2.5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.85);
+  transition: height 0.08s linear;
+}
+
+.ls-scrub-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.64);
+  margin-bottom: 10px;
+}
+
+.ls-scrub-track {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.ls-scrub-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+.ls-transport {
+  display: grid;
+  grid-template-columns: 32px 1fr 1fr 1fr 32px;
+  align-items: center;
+  justify-items: center;
+}
+
+.ls-ctl-btn {
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  width: 38px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.ls-ctl-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.ls-ctl-btn:active {
+  transform: scale(0.9);
+}
+
+.ls-ctl-btn.play {
+  font-size: 24px;
+}
+
+/* Bottom Flashlight + Frame/Camera Circular Glass Buttons & Home Bar */
+.ls-bottom-actions {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px 4px;
+}
+
+.ls-circle-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(26, 26, 30, 0.56);
+  backdrop-filter: blur(20px);
+  color: rgba(255, 255, 255, 0.92);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease;
+}
+
+.ls-circle-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.ls-circle-btn:active {
+  transform: scale(0.92);
+}
+
+.ls-circle-btn.lit {
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 0 28px rgba(255, 244, 196, 0.88);
+}
+
+.ls-home-indicator {
+  width: 118px;
+  height: 4.5px;
+  margin: 4px auto 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  position: relative;
+  z-index: 5;
+}

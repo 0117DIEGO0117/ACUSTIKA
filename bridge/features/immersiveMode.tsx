@@ -6,6 +6,8 @@ import type { AcustikaConfig, ImmersiveConfig, SongInfo, YtMusicPlayerApi } from
 import { DEFAULT_PALETTE, extractSongPalette, type SongPalette } from '../utils/palette';
 import { romanizeLine } from '../utils/romanize';
 import imCss from './immersiveMode.css?inline';
+import { mobileModalOpen } from './mobileRemoteModal';
+import { settingsOpen } from './settingsModal';
 import {
   fetchAllLyrics,
   fetchLyricsForProvider,
@@ -81,6 +83,7 @@ export function initImmersiveMode(
   getLiked: () => boolean,
   onCmd: (action: string, payload?: Record<string, unknown>) => void,
   onOpenMobileQr: () => void,
+  onOpenChanged?: (open: boolean) => void,
 ): { toggle: (force?: boolean) => Promise<void> } {
   if (!document.getElementById('acustika-immersive-css')) {
     const style = document.createElement('style');
@@ -101,6 +104,7 @@ export function initImmersiveMode(
     if (target === immersiveOpen()) return;
     setImmersiveOpenState(target);
     document.body.classList.toggle('acustika-immersive-active', target);
+    onOpenChanged?.(target);
     if (target) {
       const s = getSong();
       if (s.videoId) fetchAllLyrics(s);
@@ -123,11 +127,12 @@ export function initImmersiveMode(
         const tag = (document.activeElement?.tagName ?? '').toLowerCase();
         if (tag === 'input' || tag === 'textarea') return;
         e.preventDefault();
-        e.stopPropagation();
+        e.stopImmediatePropagation();
         void setOpen();
       } else if (e.key === 'Escape' && immersiveOpen()) {
+        if (settingsOpen() || mobileModalOpen()) return;
         e.preventDefault();
-        e.stopPropagation();
+        e.stopImmediatePropagation();
         if (sidebarOpen()) setSidebarOpen(false);
         else void setOpen(false);
       }
@@ -322,6 +327,22 @@ export function initImmersiveMode(
             </button>
             <button class="sim-pill" on:click={() => setSidebarOpen(!sidebarOpen())} type="button">
               Personalizar
+            </button>
+            <button
+              class="sim-pill"
+              on:click={() => window.__acustikaOpenAudioEq?.()}
+              title="Ecualizador y Audio FX (Alt+E)"
+              type="button"
+            >
+              Audio y EQ
+            </button>
+            <button
+              class="sim-pill"
+              on:click={() => window.__acustikaOpenVisualMenu?.(false)}
+              title="Cambiar visualización (Shift+V)"
+              type="button"
+            >
+              Apariencias
             </button>
             <button class="sim-pill" on:click={() => void setOpen(false)} type="button">
               Salir

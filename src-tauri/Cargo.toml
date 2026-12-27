@@ -1,6 +1,6 @@
 [package]
 name = "acustika"
-version = "1.0.0"
+version = "1.1.0"
 description = "Acustika - Cliente nativo ligero en Rust y Tauri para YouTube Music con Modo Inmersivo, letras sincronizadas y control móvil Wi-Fi."
 authors = ["Diego (@0117DIEGO0117)"]
 license = "MIT"

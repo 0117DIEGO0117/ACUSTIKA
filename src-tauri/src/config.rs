@@ -297,6 +297,36 @@ impl Default for CrossfadeConfig {
     }
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct VisualizersConfig {
+    pub audio_reactive: bool,
+    pub aurora_palette: String,
+    pub book_theme: String,
+    pub book_style: String,
+    pub ipod_shell: String,
+    pub ipod_screen: String,
+    pub sunset_palette: String,
+    pub lockscreen_frame: String,
+    pub lockscreen_style: String,
+}
+
+impl Default for VisualizersConfig {
+    fn default() -> Self {
+        Self {
+            audio_reactive: true,
+            aurora_palette: "aurora".to_string(),
+            book_theme: "cream".to_string(),
+            book_style: "matchcut".to_string(),
+            ipod_shell: "classic".to_string(),
+            ipod_screen: "lyrics".to_string(),
+            sunset_palette: "flower-sunset".to_string(),
+            lockscreen_frame: "phone".to_string(),
+            lockscreen_style: "notifications".to_string(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase", default)]
 pub struct LastSongConfig {
@@ -304,7 +334,7 @@ pub struct LastSongConfig {
     pub position: f64,
 }
 
-const CURRENT_SCHEMA_VERSION: u32 = 4;
+const CURRENT_SCHEMA_VERSION: u32 = 5;
 
 fn zero_schema_version() -> u32 {
     0
@@ -314,6 +344,7 @@ fn zero_schema_version() -> u32 {
 #[serde(rename_all = "camelCase", default)]
 pub struct AcustikaConfig {
     pub language: String,
+    pub main_style: String,
     pub tray: bool,
     pub always_on_top: bool,
     pub launch_on_startup: bool,
@@ -348,6 +379,7 @@ pub struct AcustikaConfig {
     #[serde(default = "zero_schema_version")]
     pub schema_version: u32,
     pub stage_visuals: StageVisualsConfig,
+    pub visualizers: VisualizersConfig,
     pub mobile_remote: MobileRemoteConfig,
     pub discord: DiscordConfig,
 }
@@ -356,6 +388,7 @@ impl Default for AcustikaConfig {
     fn default() -> Self {
         Self {
             language: "es".to_string(),
+            main_style: "liquid-glass".to_string(),
             tray: false,
             always_on_top: false,
             launch_on_startup: false,
@@ -389,6 +422,7 @@ impl Default for AcustikaConfig {
             immersive: ImmersiveConfig::default(),
             schema_version: CURRENT_SCHEMA_VERSION,
             stage_visuals: StageVisualsConfig::default(),
+            visualizers: VisualizersConfig::default(),
             mobile_remote: MobileRemoteConfig::default(),
             discord: DiscordConfig::default(),
         }
@@ -415,13 +449,20 @@ fn migrate_legacy_preset(cfg: &mut AcustikaConfig) -> bool {
 
     // Legacy configs carried an unused boolean with #[serde(default)] = true,
     // skipping migration from the old dark-opaque default (85% dim).
-    if cfg.immersive.background_style == "pure-dark" && cfg.immersive.bg_dim == 85 {
+    if cfg.schema_version < 4
+        && cfg.immersive.background_style == "pure-dark"
+        && cfg.immersive.bg_dim == 85
+    {
         cfg.immersive.background_style = "ambient-glow".to_string();
         cfg.immersive.bg_dim = 15;
         cfg.immersive.lyrics_size = "large".to_string();
         if cfg.immersive.lyrics_theme == "minimal" {
             cfg.immersive.lyrics_theme = "glass-glow".to_string();
         }
+    }
+    if cfg.schema_version < 5 && cfg.visualizers.book_theme == "lavender" {
+        cfg.visualizers.book_theme = "cream".to_string();
+        cfg.visualizers.book_style = "matchcut".to_string();
     }
     cfg.schema_version = CURRENT_SCHEMA_VERSION;
     true
@@ -527,9 +568,18 @@ mod tests {
     #[test]
     fn partial_json_deserializes_with_defaults() {
         let parsed: AcustikaConfig = serde_json::from_str(r#"{"language":"es"}"#).unwrap();
+        assert_eq!(parsed.language, "es");
+        assert_eq!(parsed.main_style, "liquid-glass");
         assert!(parsed.album_color_theme.enabled);
         assert!(parsed.synced_lyrics.precise_timing);
         assert!(parsed.stage_visuals.enabled);
+        assert!(parsed.visualizers.audio_reactive);
+        assert_eq!(parsed.visualizers.aurora_palette, "aurora");
+        assert_eq!(parsed.visualizers.book_theme, "cream");
+        assert_eq!(parsed.visualizers.book_style, "matchcut");
+        assert_eq!(parsed.visualizers.ipod_shell, "classic");
+        assert_eq!(parsed.visualizers.ipod_screen, "lyrics");
+        assert_eq!(parsed.visualizers.sunset_palette, "flower-sunset");
         assert_eq!(parsed.stage_visuals.material, "liquid-glass");
         assert_eq!(parsed.window.width, 1100.0);
         assert_eq!(parsed.schema_version, 0);

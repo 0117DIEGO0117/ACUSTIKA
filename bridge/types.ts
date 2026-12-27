@@ -80,6 +80,52 @@ export type StageMaterial = 'liquid-glass' | 'water' | 'fluid';
 export type StageLayout = 'standard' | 'lyric-focus';
 export type StageOtherSongs = 'shown' | 'dimmed';
 
+export type MainWindowStyle =
+  | 'liquid-glass'
+  | 'crystal-transparent'
+  | 'frosted-aurora'
+  | 'classic';
+
+export type VisualModeId =
+  | 'normal'
+  | 'immersive'
+  | 'stage'
+  | 'aurora3d'
+  | 'book'
+  | 'ipod'
+  | 'sunset'
+  | 'lockscreen';
+
+export type AuroraPalette = 'aurora' | 'album' | 'mono';
+export type BookTheme = 'lavender' | 'cream' | 'night';
+export type BookStyle = 'matchcut' | 'editorial';
+export type IpodShell = 'classic' | 'silver' | 'obsidian';
+export type IpodScreen = 'lyrics' | 'now-playing';
+export type SunsetPalette = 'flower-sunset' | 'midnight-sky' | 'neon-city' | 'album';
+export type LockscreenFrame = 'phone' | 'fullscreen';
+export type LockscreenStyle = 'notifications' | 'cover-lyrics';
+
+export interface VisualizersConfig {
+  audioReactive: boolean;
+  auroraPalette: AuroraPalette;
+  bookTheme: BookTheme;
+  bookStyle: BookStyle;
+  ipodShell: IpodShell;
+  ipodScreen: IpodScreen;
+  sunsetPalette: SunsetPalette;
+  lockscreenFrame: LockscreenFrame;
+  lockscreenStyle: LockscreenStyle;
+}
+
+export interface AudioEnergySnapshot {
+  bass: number;
+  mid: number;
+  treble: number;
+  energy: number;
+  beat: number;
+  spectrum: number[];
+}
+
 export interface StageVisualsConfig {
   enabled: boolean;
   startOnLaunch: boolean;
@@ -117,6 +163,7 @@ export interface DiscordConfig {
 
 export interface AcustikaConfig {
   language: string;
+  mainStyle: MainWindowStyle;
   tray: boolean;
   alwaysOnTop: boolean;
   launchOnStartup: boolean;
@@ -149,6 +196,7 @@ export interface AcustikaConfig {
   syncedLyrics: SyncedLyricsConfig;
   immersive: ImmersiveConfig;
   stageVisuals: StageVisualsConfig;
+  visualizers: VisualizersConfig;
   mobileRemote: MobileRemoteConfig;
   discord: DiscordConfig;
 }
@@ -348,7 +396,10 @@ declare global {
     __acustikaStatusChanged?: (status: MobileRemoteStatus) => void;
     __acustikaOpenMobileModal?: () => void;
     __acustikaOpenSettings?: () => void;
+    __acustikaOpenAudioEq?: () => void;
     __acustikaOpenStage?: () => void;
+    __acustikaOpenVisualMenu?: (focusSearch?: boolean) => void;
+    __acustikaSwitchVisualMode?: (mode: VisualModeId) => void;
     __TAURI__?: { core?: TauriCoreBridge };
     __TAURI_INTERNALS__?: TauriCoreBridge;
     trustedTypes?: TrustedTypesBridge;

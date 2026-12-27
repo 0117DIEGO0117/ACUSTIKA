@@ -1,11 +1,12 @@
 import type { AcustikaConfig } from '../types';
 
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.1.0';
 export const APP_AUTHOR = 'Diego (@0117DIEGO0117)';
 export const APP_REPO_URL = 'https://github.com/0117DIEGO0117/acustika';
 
 export const DEFAULT_ACUSTIKA_CONFIG: AcustikaConfig = {
   language: 'es',
+  mainStyle: 'liquid-glass',
   tray: false,
   alwaysOnTop: false,
   launchOnStartup: false,
@@ -70,6 +71,17 @@ export const DEFAULT_ACUSTIKA_CONFIG: AcustikaConfig = {
     albumBackdrop: true,
     showClock: true,
     fluidIntensity: 1.0,
+  },
+  visualizers: {
+    audioReactive: true,
+    auroraPalette: 'aurora',
+    bookTheme: 'cream',
+    bookStyle: 'matchcut',
+    ipodShell: 'classic',
+    ipodScreen: 'lyrics',
+    sunsetPalette: 'flower-sunset',
+    lockscreenFrame: 'phone',
+    lockscreenStyle: 'notifications',
   },
   mobileRemote: {
     enabled: true,

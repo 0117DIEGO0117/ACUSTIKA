@@ -10,7 +10,7 @@ body.acustika-settings-open #acustika-settings-root {
   pointer-events: auto;
   position: fixed;
   inset: 0;
-  z-index: 2147482000;
+  z-index: 2147483400;
   font-family: 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
   color: #f7f8fc;
 }

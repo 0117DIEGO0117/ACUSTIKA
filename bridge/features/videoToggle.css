@@ -10,6 +10,11 @@
   display: none !important;
 }
 
+.acustika-vt-host {
+  position: static;
+  display: contents;
+}
+
 .acustika-vt-wrap {
   position: absolute;
   top: 16px;
