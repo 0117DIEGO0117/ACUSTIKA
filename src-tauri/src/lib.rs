@@ -282,21 +282,70 @@ pub fn run() {
                 _ => {}
             });
 
-            // Build system tray
-            let show_item = MenuItemBuilder::with_id("show", "Mostrar / Ocultar").build(app)?;
-            let play_item =
-                MenuItemBuilder::with_id("play_pause", "Reproducir / Pausar").build(app)?;
-            let prev_item = MenuItemBuilder::with_id("previous", "Anterior").build(app)?;
-            let next_item = MenuItemBuilder::with_id("next", "Siguiente").build(app)?;
-            let immersive_item =
-                MenuItemBuilder::with_id("immersive", "Modo Inmersivo (Shift+F)").build(app)?;
-            let stage_item =
-                MenuItemBuilder::with_id("stage", "Vista Liquid Stage (Shift+L)").build(app)?;
-            let mobile_item =
-                MenuItemBuilder::with_id("mobile", "Control Móvil (QR)").build(app)?;
-            let settings_item =
-                MenuItemBuilder::with_id("settings", "Configuración Acustika").build(app)?;
-            let quit_item = MenuItemBuilder::with_id("quit", "Salir").build(app)?;
+            // Build system tray localized to configured language
+            let is_es = initial_cfg.language == "es";
+            let show_item = MenuItemBuilder::with_id(
+                "show",
+                if is_es {
+                    "Mostrar / Ocultar"
+                } else {
+                    "Show / Hide"
+                },
+            )
+            .build(app)?;
+            let play_item = MenuItemBuilder::with_id(
+                "play_pause",
+                if is_es {
+                    "Reproducir / Pausar"
+                } else {
+                    "Play / Pause"
+                },
+            )
+            .build(app)?;
+            let prev_item =
+                MenuItemBuilder::with_id("previous", if is_es { "Anterior" } else { "Previous" })
+                    .build(app)?;
+            let next_item =
+                MenuItemBuilder::with_id("next", if is_es { "Siguiente" } else { "Next" })
+                    .build(app)?;
+            let immersive_item = MenuItemBuilder::with_id(
+                "immersive",
+                if is_es {
+                    "Modo Inmersivo (Shift+F)"
+                } else {
+                    "Immersive Mode (Shift+F)"
+                },
+            )
+            .build(app)?;
+            let stage_item = MenuItemBuilder::with_id(
+                "stage",
+                if is_es {
+                    "Vista Liquid Stage (Shift+L)"
+                } else {
+                    "Liquid Stage (Shift+L)"
+                },
+            )
+            .build(app)?;
+            let mobile_item = MenuItemBuilder::with_id(
+                "mobile",
+                if is_es {
+                    "Control Móvil (QR)"
+                } else {
+                    "Mobile Remote (QR)"
+                },
+            )
+            .build(app)?;
+            let settings_item = MenuItemBuilder::with_id(
+                "settings",
+                if is_es {
+                    "Configuración Acustika"
+                } else {
+                    "Acustika Settings"
+                },
+            )
+            .build(app)?;
+            let quit_item = MenuItemBuilder::with_id("quit", if is_es { "Salir" } else { "Quit" })
+                .build(app)?;
 
             let tray_menu = MenuBuilder::new(app)
                 .items(&[

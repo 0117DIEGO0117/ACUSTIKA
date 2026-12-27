@@ -166,10 +166,10 @@ impl MobileRemoteState {
     pub fn eval_on_webview(&self, js: &str) -> Result<(), String> {
         let app = lock_unpoison(&self.app_handle)
             .clone()
-            .ok_or_else(|| "La ventana principal no está lista".to_string())?;
+            .ok_or_else(|| "Main window is not ready yet".to_string())?;
         let win = app
             .get_webview_window("main")
-            .ok_or_else(|| "Ventana principal cerrada".to_string())?;
+            .ok_or_else(|| "Main window is closed".to_string())?;
         win.eval(js).map_err(|e| e.to_string())
     }
 
@@ -195,11 +195,11 @@ impl MobileRemoteState {
 
         match tokio::time::timeout(Duration::from_secs(12), rx).await {
             Ok(Ok(res)) => res,
-            Ok(Err(_)) => Err("Canal RPC cancelado".to_string()),
+            Ok(Err(_)) => Err("RPC channel canceled".to_string()),
             Err(_) => {
                 let mut map = lock_unpoison(&self.pending_rpc);
                 map.remove(&req_id);
-                Err(format!("Timeout esperando respuesta de {action}"))
+                Err(format!("Timed out waiting for {action}"))
             }
         }
     }
@@ -213,7 +213,7 @@ impl MobileRemoteState {
             if ok {
                 let _ = sender.send(Ok(data.unwrap_or(Value::Null)));
             } else {
-                let _ = sender.send(Err(error.unwrap_or_else(|| "Error del reproductor".into())));
+                let _ = sender.send(Err(error.unwrap_or_else(|| "Player error".into())));
             }
         }
     }
@@ -710,7 +710,7 @@ async fn api_pair(
     let device_name: String = body
         .device_name
         .as_deref()
-        .unwrap_or("Dispositivo móvil")
+        .unwrap_or("Mobile device")
         .chars()
         .take(64)
         .collect();

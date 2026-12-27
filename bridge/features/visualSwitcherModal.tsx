@@ -1,80 +1,105 @@
 import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
 import { render } from 'solid-js/web';
+import { t } from '../i18n';
 import type { AcustikaConfig, StageMaterial, SunsetPalette, VisualModeId } from '../types';
 import switcherCss from './visualSwitcherModal.css?inline';
 
 export interface VisualModeDescriptor {
   id: VisualModeId;
-  title: string;
-  desc: string;
+  readonly title: string;
+  readonly desc: string;
   shortcut: string;
   keywords: string[];
-  previewLabel: string;
+  readonly previewLabel: string;
 }
 
 export const VISUAL_MODES: readonly VisualModeDescriptor[] = [
   {
     id: 'normal',
     title: 'YouTube Music',
-    desc: 'Vista estándar del reproductor',
+    get desc() {
+      return t('Standard player view', 'Vista estándar del reproductor');
+    },
     shortcut: 'Alt+0',
-    keywords: ['normal', 'estandar', 'ytm', 'youtube', 'salir', 'inicio', 'default'],
+    keywords: ['normal', 'standard', 'estandar', 'ytm', 'youtube', 'exit', 'salir', 'home', 'inicio', 'default'],
     previewLabel: '▶ YouTube Music',
   },
   {
     id: 'immersive',
-    title: 'Modo Inmersivo',
-    desc: 'Vinilo giratorio, fondo ambiental y letra',
+    get title() {
+      return t('Immersive Mode', 'Modo Inmersivo');
+    },
+    get desc() {
+      return t('Spinning vinyl, ambient backdrop & lyrics', 'Vinilo giratorio, fondo ambiental y letra');
+    },
     shortcut: 'Shift+F · Alt+1',
-    keywords: ['inmersivo', 'immersive', 'vinilo', 'vinyl', 'caratula', 'letra'],
-    previewLabel: '◉ Vinilo · Glass',
+    keywords: ['immersive', 'inmersivo', 'vinyl', 'vinilo', 'cover', 'caratula', 'lyrics', 'letra'],
+    get previewLabel() {
+      return t('◉ Vinyl · Glass', '◉ Vinilo · Glass');
+    },
   },
   {
     id: 'stage',
     title: 'Liquid Stage',
-    desc: 'Liquid Glass, Water, Fluido y carrusel 3D',
+    get desc() {
+      return t('Liquid Glass, Water, Fluid & 3D carousel', 'Liquid Glass, Water, Fluido y carrusel 3D');
+    },
     shortcut: 'Shift+L · Alt+2',
-    keywords: ['stage', 'liquid', 'glass', 'water', 'fluido', 'agua', 'carrusel'],
+    keywords: ['stage', 'liquid', 'glass', 'water', 'fluid', 'fluido', 'agua', 'carousel', 'carrusel'],
     previewLabel: '◈ Liquid Glass',
   },
   {
     id: 'aurora3d',
     title: 'Depth 3D · Aurora',
-    desc: 'Recorrido cinético 3D y brillo reactivo al beat',
+    get desc() {
+      return t('3D kinetic path & beat-reactive glow', 'Recorrido cinético 3D y brillo reactivo al beat');
+    },
     shortcut: 'Alt+3',
-    keywords: ['aurora', '3d', 'depth', 'voxel', 'pulso', 'recorrido', 'palabras'],
+    keywords: ['aurora', '3d', 'depth', 'voxel', 'pulse', 'pulso', 'path', 'recorrido', 'words', 'palabras'],
     previewLabel: 'Skyline',
   },
   {
     id: 'book',
-    title: 'Papel Match-Cut',
-    desc: 'Hojas arrugadas con resaltador centrado y párrafo',
+    get title() {
+      return t('Paper Match-Cut', 'Papel Match-Cut');
+    },
+    get desc() {
+      return t('Textured paper sheets with centered highlight & paragraph flow', 'Hojas arrugadas con resaltador centrado y párrafo');
+    },
     shortcut: 'Alt+4',
-    keywords: ['papel', 'matchcut', 'libro', 'book', 'editorial', 'lectura', 'tilt'],
+    keywords: ['paper', 'papel', 'matchcut', 'book', 'libro', 'editorial', 'reading', 'lectura', 'tilt'],
     previewLabel: 'match cut',
   },
   {
     id: 'ipod',
     title: 'iPod Studio 3D',
-    desc: 'iPod vivo con Click Wheel, reflejo neón y espectro',
+    get desc() {
+      return t('Living iPod with Click Wheel, neon glow & spectrum', 'iPod vivo con Click Wheel, reflejo neón y espectro');
+    },
     shortcut: 'Alt+5',
-    keywords: ['ipod', 'retro', 'wheel', 'click', 'walkman', 'clasico', 'espectro'],
+    keywords: ['ipod', 'retro', 'wheel', 'click', 'walkman', 'classic', 'clasico', 'spectrum', 'espectro'],
     previewLabel: '▣ MENU · EQ',
   },
   {
     id: 'sunset',
-    title: 'Escenarios Vivos',
-    desc: 'Atardecer, Noche estrellada, Ciudad Neon y Álbum',
+    get title() {
+      return t('Living Worlds', 'Escenarios Vivos');
+    },
+    get desc() {
+      return t('Sunset, Midnight Sky, Neon City & Album Art', 'Atardecer, Noche estrellada, Ciudad Neon y Álbum');
+    },
     shortcut: 'Alt+6',
-    keywords: ['sunset', 'cielo', 'atardecer', 'noche', 'ciudad', 'neon', 'sky', 'escenario'],
+    keywords: ['sunset', 'sky', 'cielo', 'atardecer', 'night', 'noche', 'city', 'ciudad', 'neon', 'worlds', 'escenario'],
     previewLabel: 'SKY · CITY',
   },
   {
     id: 'lockscreen',
     title: 'iPhone LockScreen',
-    desc: 'Pantalla de bloqueo iOS, Dynamic Island, notificaciones y linterna',
+    get desc() {
+      return t('iOS Lock Screen, Dynamic Island, live notifications & flashlight', 'Pantalla de bloqueo iOS, Dynamic Island, notificaciones y linterna');
+    },
     shortcut: 'Alt+7',
-    keywords: ['iphone', 'ios', 'bloqueo', 'lockscreen', 'celular', 'island', 'notificaciones'],
+    keywords: ['iphone', 'ios', 'lock', 'bloqueo', 'lockscreen', 'phone', 'celular', 'island', 'notifications', 'notificaciones'],
     previewLabel: '2:59 · iOS',
   },
 ];
@@ -157,7 +182,7 @@ export function initVisualSwitcherModal(opts: {
       c.visualizers.sunsetPalette = pal;
     });
     opts.onSelectMode('sunset');
-    showToast(`Escenario · ${label}`);
+    showToast(`${t('World', 'Escenario')} · ${label}`);
   };
 
   const allItems = createMemo<PaletteItem[]>(() => {
@@ -176,165 +201,172 @@ export function initVisualSwitcherModal(opts: {
       {
         key: 'act-water',
         kind: 'action',
-        title: 'Liquid Stage · Material Water (Ondas)',
-        subtitle: 'Cambia directamente al material interactivo Water',
+        title: t('Liquid Stage · Water Material (Ripples)', 'Liquid Stage · Material Water (Ondas)'),
+        subtitle: t('Switch directly to interactive Water shader', 'Cambia directamente al material interactivo Water'),
         shortcut: 'water',
-        keywords: ['water', 'agua', 'ondas', 'liquid'],
+        keywords: ['water', 'agua', 'ripples', 'ondas', 'liquid'],
         run: () => setStageMaterialAndOpen('water', 'Water'),
       },
       {
         key: 'act-fluid',
         kind: 'action',
-        title: 'Liquid Stage · Material Fluido (Aurora)',
-        subtitle: 'Cambia al material orgánico Fluido',
-        shortcut: 'fluido',
-        keywords: ['fluido', 'fluid', 'aurora', 'stage'],
-        run: () => setStageMaterialAndOpen('fluid', 'Fluido'),
+        title: t('Liquid Stage · Fluid Material (Aurora)', 'Liquid Stage · Material Fluido (Aurora)'),
+        subtitle: t('Switch to organic Fluid aurora shader', 'Cambia al material orgánico Fluido'),
+        shortcut: 'fluid',
+        keywords: ['fluid', 'fluido', 'aurora', 'stage'],
+        run: () => setStageMaterialAndOpen('fluid', t('Fluid', 'Fluido')),
       },
       {
         key: 'act-next',
         kind: 'action',
-        title: 'Siguiente visualización',
-        subtitle: 'Rota al siguiente modo visual de la lista',
+        title: t('Next visualizer', 'Siguiente visualización'),
+        subtitle: t('Cycle to the next visual mode', 'Rota al siguiente modo visual de la lista'),
         shortcut: 'F8',
-        keywords: ['siguiente', 'next', 'ciclo', 'cambiar', 'rotar'],
+        keywords: ['next', 'siguiente', 'cycle', 'ciclo', 'switch', 'cambiar', 'rotate', 'rotar'],
         run: () => opts.onCycleNext(),
       },
       {
         key: 'act-reactive',
         kind: 'action',
-        title: `Animaciones reactivas al audio (${opts.getConfig().visualizers.audioReactive ? 'Activas' : 'Pausadas'})`,
-        subtitle: 'Pulsa luces, escalas y partículas con los graves reales',
+        title: t(
+          `Audio-reactive animations (${opts.getConfig().visualizers.audioReactive ? 'On' : 'Paused'})`,
+          `Animaciones reactivas al audio (${opts.getConfig().visualizers.audioReactive ? 'Activas' : 'Pausadas'})`,
+        ),
+        subtitle: t('Pulse lights, scale, and particles to live bass energy', 'Pulsa luces, escalas y partículas con los graves reales'),
         shortcut: 'audio',
-        keywords: ['audio', 'reactivo', 'beat', 'graves', 'pulso'],
+        keywords: ['audio', 'reactive', 'reactivo', 'beat', 'bass', 'graves', 'pulse', 'pulso'],
         run: () => {
           const next = !opts.getConfig().visualizers.audioReactive;
           opts.updateConfig((c) => {
             c.visualizers.audioReactive = next;
           });
-          showToast(next ? 'Audio reactivo activado' : 'Audio reactivo desactivado');
+          showToast(
+            next
+              ? t('Audio-reactive visualizer enabled', 'Audio reactivo activado')
+              : t('Audio-reactive visualizer paused', 'Audio reactivo desactivado'),
+          );
         },
       },
       {
         key: 'act-play',
         kind: 'action',
-        title: 'Reproducir / Pausar canción',
-        subtitle: 'Alterna la reproducción actual',
-        shortcut: 'Espacio',
-        keywords: ['play', 'pausa', 'pause', 'reproducir'],
+        title: t('Play / Pause track', 'Reproducir / Pausar canción'),
+        subtitle: t('Toggle current playback', 'Alterna la reproducción actual'),
+        shortcut: t('Space', 'Espacio'),
+        keywords: ['play', 'pause', 'pausa', 'reproducir'],
         run: () => opts.onCmd('toggle-play'),
       },
       {
         key: 'act-qr',
         kind: 'action',
-        title: 'Control remoto móvil (QR)',
-        subtitle: 'Abre el código QR y PIN para iPhone o Android',
+        title: t('Mobile Remote Control (QR)', 'Control remoto móvil (QR)'),
+        subtitle: t('Open QR code & PIN for iPhone or Android', 'Abre el código QR y PIN para iPhone o Android'),
         shortcut: 'qr',
-        keywords: ['qr', 'movil', 'celular', 'telefono', 'remoto'],
+        keywords: ['qr', 'mobile', 'movil', 'phone', 'celular', 'telefono', 'remote', 'remoto'],
         run: () => opts.onOpenMobileQr(),
       },
       {
         key: 'act-night',
         kind: 'action',
-        title: 'Escenario · Noche Estrellada',
-        subtitle: 'Luna llena pulsante, estrellas fugaces y luciérnagas',
-        shortcut: 'noche',
-        keywords: ['noche', 'luna', 'estrellas', 'midnight', 'night'],
-        run: () => setWorldScenarioAndOpen('midnight-sky', 'Noche Estrellada'),
+        title: t('Living World · Midnight Sky', 'Escenario · Noche Estrellada'),
+        subtitle: t('Pulsing full moon, shooting stars & fireflies', 'Luna llena pulsante, estrellas fugaces y luciérnagas'),
+        shortcut: 'night',
+        keywords: ['night', 'noche', 'moon', 'luna', 'stars', 'estrellas', 'midnight'],
+        run: () => setWorldScenarioAndOpen('midnight-sky', t('Midnight Sky', 'Noche Estrellada')),
       },
       {
         key: 'act-city',
         kind: 'action',
-        title: 'Escenario · Ciudad Nocturna (Neon City)',
-        subtitle: 'Rascacielos iluminados al beat, tráfico y reflejos en agua',
-        shortcut: 'ciudad',
-        keywords: ['ciudad', 'city', 'neon', 'skyline', 'cyberpunk', 'edificios'],
-        run: () => setWorldScenarioAndOpen('neon-city', 'Ciudad Nocturna'),
+        title: t('Living World · Neon City', 'Escenario · Ciudad Nocturna (Neon City)'),
+        subtitle: t('Beat-synced skyscraper lights, traffic & water reflections', 'Rascacielos iluminados al beat, tráfico y reflejos en agua'),
+        shortcut: 'city',
+        keywords: ['city', 'ciudad', 'neon', 'skyline', 'cyberpunk', 'buildings', 'edificios'],
+        run: () => setWorldScenarioAndOpen('neon-city', t('Neon City', 'Ciudad Nocturna')),
       },
       {
         key: 'act-main-liquid',
         kind: 'action',
-        title: 'Pantalla principal · Liquid Glass',
-        subtitle: 'Aplica vidrio líquido translúcido a barras, búsqueda y tarjetas',
-        shortcut: 'vidrio',
-        keywords: ['principal', 'liquid', 'glass', 'vidrio', 'inicio', 'home'],
+        title: t('Main Player · Liquid Glass', 'Pantalla principal · Liquid Glass'),
+        subtitle: t('Apply translucent liquid glass to bars, search & cards', 'Aplica vidrio líquido translúcido a barras, búsqueda y tarjetas'),
+        shortcut: 'glass',
+        keywords: ['main', 'home', 'principal', 'liquid', 'glass', 'vidrio', 'inicio'],
         run: () => {
           opts.updateConfig((c) => {
             c.mainStyle = 'liquid-glass';
           });
           opts.onSelectMode('normal');
-          showToast('Principal · Liquid Glass');
+          showToast(t('Home · Liquid Glass', 'Principal · Liquid Glass'));
         },
       },
       {
         key: 'act-main-crystal',
         kind: 'action',
-        title: 'Pantalla principal · Cristal Transparente',
-        subtitle: 'Reproductor flotante transparente tipo cápsula con desenfoque profundo',
-        shortcut: 'cristal',
-        keywords: ['principal', 'cristal', 'transparente', 'transparencia', 'dock'],
+        title: t('Main Player · Crystal Transparent', 'Pantalla principal · Cristal Transparente'),
+        subtitle: t('Floating capsule dock with deep frosted backdrop blur', 'Reproductor flotante transparente tipo cápsula con desenfoque profundo'),
+        shortcut: 'crystal',
+        keywords: ['main', 'principal', 'crystal', 'cristal', 'transparent', 'transparente', 'transparencia', 'dock'],
         run: () => {
           opts.updateConfig((c) => {
             c.mainStyle = 'crystal-transparent';
             c.transparentPlayer.enabled = true;
           });
           opts.onSelectMode('normal');
-          showToast('Principal · Cristal Transparente');
+          showToast(t('Home · Crystal Transparent', 'Principal · Cristal Transparente'));
         },
       },
       {
         key: 'act-main-aurora',
         kind: 'action',
-        title: 'Pantalla principal · Aurora Neón',
-        subtitle: 'Resplandor ambiental violeta/cian en toda la ventana principal',
+        title: t('Main Player · Neon Aurora', 'Pantalla principal · Aurora Neón'),
+        subtitle: t('Violet/cyan ambient glow across the main window', 'Resplandor ambiental violeta/cian en toda la ventana principal'),
         shortcut: 'aurora',
-        keywords: ['principal', 'aurora', 'neon', 'inicio'],
+        keywords: ['main', 'principal', 'aurora', 'neon', 'inicio'],
         run: () => {
           opts.updateConfig((c) => {
             c.mainStyle = 'frosted-aurora';
           });
           opts.onSelectMode('normal');
-          showToast('Principal · Aurora Neón');
+          showToast(t('Home · Neon Aurora', 'Principal · Aurora Neón'));
         },
       },
       {
         key: 'act-main-classic',
         kind: 'action',
-        title: 'Pantalla principal · Clásico',
-        subtitle: 'Estilo limpio tradicional sin capas extra de vidrio',
-        shortcut: 'clasico',
-        keywords: ['principal', 'clasico', 'nativo', 'normal'],
+        title: t('Main Player · Classic', 'Pantalla principal · Clásico'),
+        subtitle: t('Clean native-style layout with no extra glass layers', 'Estilo limpio tradicional sin capas extra de vidrio'),
+        shortcut: 'classic',
+        keywords: ['main', 'principal', 'classic', 'clasico', 'native', 'nativo', 'normal'],
         run: () => {
           opts.updateConfig((c) => {
             c.mainStyle = 'classic';
           });
           opts.onSelectMode('normal');
-          showToast('Principal · Clásico');
+          showToast(t('Home · Classic', 'Principal · Clásico'));
         },
       },
       {
         key: 'act-eq',
         kind: 'action',
-        title: 'Ecualizador 5 bandas y Audio FX',
-        subtitle: 'Abre los ajustes de sonido encima de la visualización actual',
+        title: t('5-band Equalizer & Audio FX', 'Ecualizador 5 bandas y Audio FX'),
+        subtitle: t('Open sound controls above the current visualizer', 'Abre los ajustes de sonido encima de la visualización actual'),
         shortcut: 'Alt+E',
-        keywords: ['eq', 'ecualizador', 'audio', 'compresor', 'crossfade', 'sonido'],
+        keywords: ['eq', 'equalizer', 'ecualizador', 'audio', 'compressor', 'compresor', 'crossfade', 'sound', 'sonido'],
         run: () => window.__acustikaOpenAudioEq?.(),
       },
       {
         key: 'act-settings',
         kind: 'action',
-        title: 'Configuración completa · Acustika',
-        subtitle: 'General, apariencia, dispositivos y complementos',
-        shortcut: 'ajustes',
-        keywords: ['ajustes', 'configuracion', 'fx', 'opciones'],
+        title: t('All Settings · Acustika', 'Configuración completa · Acustika'),
+        subtitle: t('General, appearance, audio devices & plugins', 'General, apariencia, dispositivos y complementos'),
+        shortcut: 'settings',
+        keywords: ['settings', 'ajustes', 'config', 'configuracion', 'fx', 'options', 'opciones'],
         run: () => opts.onOpenSettings(),
       },
       {
         key: 'act-fs',
         kind: 'action',
-        title: 'Alternar pantalla completa',
-        subtitle: 'Expande o restaura la ventana principal',
+        title: t('Toggle fullscreen', 'Alternar pantalla completa'),
+        subtitle: t('Expand or restore the main window', 'Expande o restaura la ventana principal'),
         shortcut: 'F11',
         keywords: ['fullscreen', 'pantalla', 'completa', 'f11'],
         run: () => opts.onToggleFullscreen(),
@@ -387,7 +419,11 @@ export function initVisualSwitcherModal(opts: {
               if (e.target === e.currentTarget) open(false, false);
             }}
           >
-            <div class="vm-card" role="dialog" aria-label="Menú de Apariencias y Comandos">
+            <div
+              class="vm-card"
+              role="dialog"
+              aria-label={t('Appearances & Commands Menu', 'Menú de Apariencias y Comandos')}
+            >
               <div class="vm-search-row">
                 <svg class="vm-search-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <circle cx="11" cy="11" r="7" />
@@ -416,7 +452,10 @@ export function initVisualSwitcherModal(opts: {
                       open(false, false);
                     }
                   }}
-                  placeholder="Escribe un comando o apariencia: ipod, libro, aurora, sunset, liquid, water, inmersivo, qr, eq..."
+                  placeholder={t(
+                    'Type a command or appearance: ipod, paper, aurora, sunset, lockscreen, liquid, eq...',
+                    'Escribe un comando o apariencia: ipod, libro, aurora, sunset, liquid, water, inmersivo, qr, eq...',
+                  )}
                   ref={inputEl}
                   type="text"
                   value={query()}
@@ -428,8 +467,8 @@ export function initVisualSwitcherModal(opts: {
                 <Show when={filteredModes().length > 0}>
                   <div>
                     <div class="vm-section-head">
-                      <span>Visualizaciones y Apariencias</span>
-                      <span>F8 Siguiente · Alt+0 a Alt+7</span>
+                      <span>{t('Visualizers & Appearances', 'Visualizaciones y Apariencias')}</span>
+                      <span>{t('F8 Next · Alt+0 to Alt+7', 'F8 Siguiente · Alt+0 a Alt+7')}</span>
                     </div>
                     <div class="vm-grid">
                       <For each={filteredModes()}>
@@ -449,8 +488,9 @@ export function initVisualSwitcherModal(opts: {
                               <div class={`vm-preview ${mode.id}`}>
                                 <Show when={mode.id === 'book'} fallback={<span>{mode.previewLabel}</span>}>
                                   <span>
-                                    por eso{' '}
-                                    <span class="vm-preview-pill">{mode.previewLabel}</span> hoy
+                                    {t('so ', 'por eso ')}
+                                    <span class="vm-preview-pill">{mode.previewLabel}</span>{' '}
+                                    {t('today', 'hoy')}
                                   </span>
                                 </Show>
                               </div>
@@ -470,8 +510,8 @@ export function initVisualSwitcherModal(opts: {
                 <Show when={filteredActions().length > 0}>
                   <div>
                     <div class="vm-section-head">
-                      <span>Comandos Rápidos</span>
-                      <span>Enter para ejecutar</span>
+                      <span>{t('Quick Commands', 'Comandos Rápidos')}</span>
+                      <span>{t('Enter to run', 'Enter para ejecutar')}</span>
                     </div>
                     <div class="vm-cmds">
                       <For each={filteredActions()}>
@@ -499,14 +539,34 @@ export function initVisualSwitcherModal(opts: {
 
                 <Show when={filteredItems().length === 0}>
                   <div class="vm-cmd-sub" style="padding:18px;text-align:center;font-size:13px">
-                    Sin coincidencias para "{query()}". Prueba: <b>ipod</b>, <b>libro</b>, <b>aurora</b>, <b>sunset</b>, <b>liquid</b>, <b>inmersivo</b> o <b>normal</b>.
+                    <Show
+                      when={t('en', 'es') === 'es'}
+                      fallback={
+                        <>
+                          No matches for "{query()}". Try: <b>ipod</b>, <b>paper</b>, <b>aurora</b>,{' '}
+                          <b>sunset</b>, <b>lockscreen</b>, <b>liquid</b>, <b>immersive</b>, or{' '}
+                          <b>normal</b>.
+                        </>
+                      }
+                    >
+                      Sin coincidencias para "{query()}". Prueba: <b>ipod</b>, <b>libro</b>, <b>aurora</b>, <b>sunset</b>, <b>liquid</b>, <b>inmersivo</b> o <b>normal</b>.
+                    </Show>
                   </div>
                 </Show>
               </div>
 
               <div class="vm-footer">
-                <span>Menú: <b>Shift+V</b> o <b>Ctrl+K</b> · Cambiar en ciclo: <b>F8</b> / <b>Shift+F8</b></span>
-                <span>Directos: <b>Alt+0..7</b> · <b>Shift+F</b> · <b>Shift+L</b> · <b>Alt+E</b></span>
+                <Show
+                  when={t('en', 'es') === 'es'}
+                  fallback={
+                    <span>
+                      Menu: <b>Shift+V</b> or <b>Ctrl+K</b> · Cycle views: <b>F8</b> / <b>Shift+F8</b>
+                    </span>
+                  }
+                >
+                  <span>Menú: <b>Shift+V</b> o <b>Ctrl+K</b> · Cambiar en ciclo: <b>F8</b> / <b>Shift+F8</b></span>
+                </Show>
+                <span>{t('Direct:', 'Directos:')} <b>Alt+0..7</b> · <b>Shift+F</b> · <b>Shift+L</b> · <b>Alt+E</b></span>
               </div>
             </div>
           </div>

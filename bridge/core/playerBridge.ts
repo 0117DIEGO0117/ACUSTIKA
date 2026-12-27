@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { LYRICS_PROVIDERS, lyricsStore } from '../features/lyricsStore';
 import type {
   PlaybackSnapshot,
@@ -363,7 +364,7 @@ export function registerRemoteBridgeHandlers(
         }
 
         default:
-          reply(false, undefined, `Acción desconocida: ${req.action}`);
+          reply(false, undefined, t(`Unknown action: ${req.action}`, `Acción desconocida: ${req.action}`));
       }
     } catch (err) {
       reply(false, undefined, err instanceof Error ? err.message : String(err));

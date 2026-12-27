@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { AcustikaConfig, AudioEnergySnapshot, YtMusicPlayerApi } from '../types';
 
 export const EQ_BAND_FREQUENCIES = [60, 230, 910, 3600, 14000] as const;
@@ -5,14 +6,34 @@ export const EQ_BAND_LABELS = ['60 Hz', '230 Hz', '910 Hz', '3.6 kHz', '14 kHz']
 
 export const EQ_PRESETS: Record<
   string,
-  { label: string; bands: [number, number, number, number, number] }
+  { readonly label: string; bands: [number, number, number, number, number] }
 > = {
-  flat: { label: 'Plano', bands: [0, 0, 0, 0, 0] },
-  'bass-boost': { label: 'Graves +', bands: [6, 4, 0, 1, 2] },
+  flat: {
+    get label() {
+      return t('Flat', 'Plano');
+    },
+    bands: [0, 0, 0, 0, 0],
+  },
+  'bass-boost': {
+    get label() {
+      return t('Bass Boost', 'Graves +');
+    },
+    bands: [6, 4, 0, 1, 2],
+  },
   pop: { label: 'Pop', bands: [2, 4, 2, 3, 4] },
   rock: { label: 'Rock', bands: [5, 2, -1, 3, 4] },
-  vocal: { label: 'Voz clara', bands: [-2, 1, 5, 4, 1] },
-  night: { label: 'Modo noche', bands: [4, 2, 0, 2, -1] },
+  vocal: {
+    get label() {
+      return t('Clear Vocal', 'Voz clara');
+    },
+    bands: [-2, 1, 5, 4, 1],
+  },
+  night: {
+    get label() {
+      return t('Night Mode', 'Modo noche');
+    },
+    bands: [4, 2, 0, 2, -1],
+  },
 };
 
 export interface AudioOutputOption {
@@ -44,8 +65,8 @@ export async function listAudioOutputDevices(
       label:
         d.label ||
         (d.deviceId === 'default'
-          ? 'Predeterminado del sistema'
-          : `Salida de audio ${idx + 1}`),
+          ? t('System Default', 'Predeterminado del sistema')
+          : t(`Audio Output ${idx + 1}`, `Salida de audio ${idx + 1}`)),
     }));
 }
 

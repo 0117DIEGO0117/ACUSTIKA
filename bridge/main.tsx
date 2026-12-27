@@ -1,6 +1,7 @@
 import { createSignal } from 'solid-js';
 import { render } from 'solid-js/web';
 import { DEFAULT_ACUSTIKA_CONFIG } from './config/defaults';
+import { syncLanguageFromConfig, t } from './i18n';
 import { attachDomAdSkipper, installAdblocker } from './core/adblocker';
 import {
   buildPlaybackSnapshot,
@@ -123,6 +124,7 @@ import { extractSongPalette } from './utils/palette';
     const draft = structuredClone(config());
     mutator(draft);
     setConfig(draft);
+    syncLanguageFromConfig(draft);
     applyConfigClasses(draft);
     syncAmbientMode(draft);
     audioFx?.sync();
@@ -153,6 +155,7 @@ import { extractSongPalette } from './utils/palette';
       // keep default config
     }
 
+    syncLanguageFromConfig(config());
     applyConfigClasses(config());
     syncAmbientMode(config());
     attachDomAdSkipper(() => config().adblocker);
@@ -523,7 +526,7 @@ import { extractSongPalette } from './utils/palette';
                   e.stopPropagation();
                   onSettings();
                 }}
-                title="Configuración Acustika"
+                title={t('Acustika Settings', 'Configuración Acustika')}
                 type="button"
               >
                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -539,7 +542,7 @@ import { extractSongPalette } from './utils/palette';
                   e.stopPropagation();
                   onMobile();
                 }}
-                title="Control remoto móvil (QR)"
+                title={t('Mobile Remote (QR)', 'Control remoto móvil (QR)')}
                 type="button"
               >
                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -555,7 +558,10 @@ import { extractSongPalette } from './utils/palette';
                   e.stopPropagation();
                   onVisualMenu();
                 }}
-                title="Apariencias y Comandos (Shift+V / Ctrl+K)"
+                title={t(
+                  'Appearances & Commands (Shift+V / Ctrl+K)',
+                  'Apariencias y Comandos (Shift+V / Ctrl+K)',
+                )}
                 type="button"
               >
                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

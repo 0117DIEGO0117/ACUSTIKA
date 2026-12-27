@@ -1,4 +1,5 @@
-import { createSignal, For, onCleanup, Show } from 'solid-js';
+import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
+import { isEs, t } from '../i18n';
 import type {
   AudioEnergySnapshot,
   LockscreenFrame,
@@ -8,11 +9,10 @@ import type {
 } from '../types';
 import type { SongPalette } from '../utils/palette';
 
-function fmtClock(): { time: string; date: string } {
-  const now = new Date();
+function fmtClock(now: Date): { time: string; date: string } {
   const h = now.getHours() % 12 || 12;
   const m = String(now.getMinutes()).padStart(2, '0');
-  const rawDate = new Intl.DateTimeFormat('es-ES', {
+  const rawDate = new Intl.DateTimeFormat(isEs() ? 'es-ES' : 'en-US', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -47,11 +47,12 @@ export function LockscreenStageView(props: {
   onCmd: (action: string) => void;
   getPlayerApi: () => YtMusicPlayerApi | null;
 }) {
-  const [clock, setClock] = createSignal(fmtClock());
+  const [tick, setTick] = createSignal(Date.now());
+  const clock = createMemo(() => fmtClock(new Date(tick())));
   const [tilt, setTilt] = createSignal({ x: 0, y: 0 });
   const [islandExpanded, setIslandExpanded] = createSignal(false);
 
-  const timer = window.setInterval(() => setClock(fmtClock()), 1000);
+  const timer = window.setInterval(() => setTick(Date.now()), 1000);
   onCleanup(() => window.clearInterval(timer));
 
   const dur = () => props.song().songDuration || 0;
@@ -99,7 +100,7 @@ export function LockscreenStageView(props: {
             class="ls-island"
             classList={{ expanded: islandExpanded() }}
             on:click={() => setIslandExpanded((v) => !v)}
-            title="Alternar Dynamic Island"
+            title={t('Toggle Dynamic Island', 'Alternar Dynamic Island')}
             type="button"
           >
             <Show when={props.song().imageSrc}>
@@ -148,7 +149,7 @@ export function LockscreenStageView(props: {
               class="ls-art-btn"
               classList={{ 'cover-lyrics': props.lyricsStyle() === 'cover-lyrics' }}
               on:click={props.onToggleLyricsStyle}
-              title="Toca para alternar estilo de letra iOS"
+              title={t('Tap to switch iOS lyrics style', 'Toca para alternar estilo de letra iOS')}
               type="button"
             >
               <Show when={props.song().imageSrc}>
@@ -172,8 +173,8 @@ export function LockscreenStageView(props: {
                   {(phrase) => (
                     <div class="ls-notif-card">
                       <div class="ls-notif-head">
-                        <span>♪ Letra en vivo</span>
-                        <span>Ahora</span>
+                        <span>{t('♪ Live Lyrics', '♪ Letra en vivo')}</span>
+                        <span>{t('Now', 'Ahora')}</span>
                       </div>
                       <div class="ls-notif-phrase">{phrase || '♪ ♪ ♪'}</div>
                     </div>
@@ -193,7 +194,7 @@ export function LockscreenStageView(props: {
             <div class="ls-media-widget">
               <div class="ls-widget-top">
                 <div class="ls-widget-meta">
-                  <div class="ls-widget-title">{props.song().title || 'Sin reproducción'}</div>
+                  <div class="ls-widget-title">{props.song().title || t('No playback', 'Sin reproducción')}</div>
                   <div class="ls-widget-artist">{props.song().artist || 'YouTube Music'}</div>
                 </div>
                 <div class="ls-widget-wave">
@@ -227,7 +228,7 @@ export function LockscreenStageView(props: {
                 <button
                   class="ls-ctl-btn"
                   on:click={() => props.onCmd('previous')}
-                  title="Anterior"
+                  title={t('Previous', 'Anterior')}
                   type="button"
                 >
                   <svg fill="currentColor" height="18" viewBox="0 0 24 24" width="18">
@@ -237,7 +238,7 @@ export function LockscreenStageView(props: {
                 <button
                   class="ls-ctl-btn play"
                   on:click={() => props.onCmd('toggle-play')}
-                  title="Reproducir o pausar"
+                  title={t('Play or pause', 'Reproducir o pausar')}
                   type="button"
                 >
                   <Show
@@ -256,7 +257,7 @@ export function LockscreenStageView(props: {
                 <button
                   class="ls-ctl-btn"
                   on:click={() => props.onCmd('next')}
-                  title="Siguiente"
+                  title={t('Next', 'Siguiente')}
                   type="button"
                 >
                   <svg fill="currentColor" height="18" viewBox="0 0 24 24" width="18">
@@ -266,7 +267,7 @@ export function LockscreenStageView(props: {
                 <button
                   class="ls-ctl-btn"
                   on:click={() => window.__acustikaOpenAudioEq?.()}
-                  title="Ecualizador y Audio (Alt+E)"
+                  title={t('Equalizer & Audio (Alt+E)', 'Ecualizador y Audio (Alt+E)')}
                   type="button"
                 >
                   <svg fill="currentColor" height="16" viewBox="0 0 24 24" width="16">
@@ -281,7 +282,7 @@ export function LockscreenStageView(props: {
                 class="ls-circle-btn"
                 classList={{ lit: props.flashlightOn() }}
                 on:click={props.onToggleFlashlight}
-                title="Linterna reactiva de estudio"
+                title={t('Reactive studio flashlight', 'Linterna reactiva de estudio')}
                 type="button"
               >
                 <svg fill="currentColor" height="18" viewBox="0 0 24 24" width="18">
@@ -291,7 +292,7 @@ export function LockscreenStageView(props: {
               <button
                 class="ls-circle-btn"
                 on:click={props.onToggleFrame}
-                title="Alternar Marco iPhone 3D / Pantalla Completa"
+                title={t('Toggle iPhone 3D Frame / Fullscreen', 'Alternar Marco iPhone 3D / Pantalla Completa')}
                 type="button"
               >
                 <svg fill="currentColor" height="18" viewBox="0 0 24 24" width="18">

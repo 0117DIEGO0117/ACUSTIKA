@@ -69,7 +69,7 @@ pub async fn set_launch_on_startup(enabled: bool) -> Result<(), String> {
                 .status()
                 .map_err(|e| e.to_string())?;
             if !status.success() {
-                return Err("No se pudo registrar el inicio automático".into());
+                return Err("Failed to register auto-launch on startup".into());
             }
         } else {
             let _ = std::process::Command::new("reg")

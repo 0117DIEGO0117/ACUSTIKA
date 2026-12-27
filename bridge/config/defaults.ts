@@ -1,11 +1,11 @@
 import type { AcustikaConfig } from '../types';
 
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '1.2.0';
 export const APP_AUTHOR = 'Diego (@0117DIEGO0117)';
 export const APP_REPO_URL = 'https://github.com/0117DIEGO0117/acustika';
 
 export const DEFAULT_ACUSTIKA_CONFIG: AcustikaConfig = {
-  language: 'es',
+  language: 'en',
   mainStyle: 'liquid-glass',
   tray: false,
   alwaysOnTop: false,

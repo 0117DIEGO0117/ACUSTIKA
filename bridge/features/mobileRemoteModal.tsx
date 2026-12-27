@@ -1,15 +1,16 @@
 import { createSignal, For, Show } from 'solid-js';
 import { render } from 'solid-js/web';
 import { tauriInvoke } from '../core/tauriIpc';
+import { t } from '../i18n';
 import type { MobileRemoteStatus } from '../types';
 
 function formatProfiles(profiles?: string[]): string {
-  if (!profiles?.length) return 'Red activa';
+  if (!profiles?.length) return t('Active network', 'Red activa');
   return profiles
     .map((p) => {
-      if (p === 'Public') return 'Red Pública';
-      if (p === 'Private') return 'Red Privada';
-      if (p === 'Domain') return 'Red de Dominio';
+      if (p === 'Public') return t('Public Network', 'Red Pública');
+      if (p === 'Private') return t('Private Network', 'Red Privada');
+      if (p === 'Domain') return t('Domain Network', 'Red de Dominio');
       return p;
     })
     .join(', ');
@@ -81,12 +82,15 @@ export function initMobileRemoteModal(): {
               if (e.target === e.currentTarget) toggle(false);
             }}
           >
-            <div class="sm-card" role="dialog" aria-label="Control remoto móvil">
+            <div class="sm-card" role="dialog" aria-label={t('Mobile remote control', 'Control remoto móvil')}>
               <div class="sm-header">
                 <div>
-                  <h2 class="sm-title">Control remoto en tu celular · Acustika</h2>
+                  <h2 class="sm-title">{t('Phone Remote Control · Acustika', 'Control remoto en tu celular · Acustika')}</h2>
                   <p class="sm-sub">
-                    Escanea con la cámara de iPhone o Android en el mismo Wi-Fi
+                    {t(
+                      'Scan with your iPhone or Android camera on the same Wi-Fi network',
+                      'Escanea con la cámara de iPhone o Android en el mismo Wi-Fi',
+                    )}
                   </p>
                 </div>
                 <button class="sm-close" on:click={() => toggle(false)} type="button">
@@ -111,13 +115,13 @@ export function initMobileRemoteModal(): {
                     on:click={() => void runCmd('mobile_regenerate_pin')}
                     type="button"
                   >
-                    Cambiar PIN
+                    {t('Change PIN', 'Cambiar PIN')}
                   </button>
                 </div>
 
                 <div class="sm-info-col">
                   <div class="sm-field">
-                    <span class="sm-label">Dirección en tu red Wi-Fi</span>
+                    <span class="sm-label">{t('Wi-Fi network address', 'Dirección en tu red Wi-Fi')}</span>
                     <div class="sm-url-row">
                       <code class="sm-url-code">{status().url}</code>
                       <button
@@ -129,14 +133,14 @@ export function initMobileRemoteModal(): {
                         }}
                         type="button"
                       >
-                        {copied() ? 'Copiado' : 'Copiar'}
+                        {copied() ? t('Copied', 'Copiado') : t('Copy', 'Copiar')}
                       </button>
                     </div>
                   </div>
 
                   <Show when={status().addresses.length > 1}>
                     <div class="sm-field">
-                      <span class="sm-label">Adaptador / IP de red</span>
+                      <span class="sm-label">{t('Network adapter / IP', 'Adaptador / IP de red')}</span>
                       <select
                         class="sm-select"
                         onChange={(e) =>
@@ -150,7 +154,7 @@ export function initMobileRemoteModal(): {
                           {(addr) => (
                             <option value={addr.address}>
                               {addr.name} · {addr.address}
-                              {addr.recommended ? ' (Recomendada)' : ''}
+                              {addr.recommended ? t(' (Recommended)', ' (Recomendada)') : ''}
                             </option>
                           )}
                         </For>
@@ -159,7 +163,7 @@ export function initMobileRemoteModal(): {
                   </Show>
 
                   <label class="sm-toggle-row">
-                    <span>Pedir PIN a nuevos dispositivos</span>
+                    <span>{t('Require PIN for new devices', 'Pedir PIN a nuevos dispositivos')}</span>
                     <input
                       checked={status().requirePin}
                       onChange={(e) =>
@@ -174,16 +178,22 @@ export function initMobileRemoteModal(): {
                   <div class="sm-field">
                     <div style="display:flex;justify-content:space-between;align-items:center">
                       <span class="sm-label">
-                        Celulares vinculados ({status().authorizedDevices.length})
+                        {t(
+                          `Linked phones (${status().authorizedDevices.length})`,
+                          `Celulares vinculados (${status().authorizedDevices.length})`,
+                        )}
                       </span>
                       <span style="font-size:11px;font-weight:700;color:#5eead4">
-                        {status().activeClients} en línea
+                        {status().activeClients} {t('online', 'en línea')}
                       </span>
                     </div>
                     <Show
                       fallback={
                         <p class="sm-sub">
-                          Ningún celular vinculado aún. Escanea el QR en Safari o Chrome.
+                          {t(
+                            'No phones linked yet. Scan the QR code with Safari or Chrome.',
+                            'Ningún celular vinculado aún. Escanea el QR en Safari o Chrome.',
+                          )}
                         </p>
                       }
                       when={status().authorizedDevices.length > 0}
@@ -200,7 +210,7 @@ export function initMobileRemoteModal(): {
                                 }
                                 type="button"
                               >
-                                Quitar
+                                {t('Remove', 'Quitar')}
                               </button>
                             </div>
                           )}
@@ -216,17 +226,32 @@ export function initMobileRemoteModal(): {
                           <div>
                             <span class="sm-fw-title">
                               {fw().ok
-                                ? '✓ Firewall de Windows listo'
+                                ? t('✓ Windows Firewall ready', '✓ Firewall de Windows listo')
                                 : fw().blockAllInbound
-                                  ? '⚠ Windows bloquea conexiones entrantes'
-                                  : '⚠ Firewall bloqueando el celular'}
+                                  ? t(
+                                      '⚠ Windows is blocking incoming connections',
+                                      '⚠ Windows bloquea conexiones entrantes',
+                                    )
+                                  : t(
+                                      '⚠ Firewall blocking mobile connection',
+                                      '⚠ Firewall bloqueando el celular',
+                                    )}
                             </span>
                             <span class="sm-fw-sub">
                               {fw().ok
-                                ? `Permitido en ${formatProfiles(fw().activeProfiles)}`
+                                ? t(
+                                    `Allowed on ${formatProfiles(fw().activeProfiles)}`,
+                                    `Permitido en ${formatProfiles(fw().activeProfiles)}`,
+                                  )
                                 : fw().blockAllInbound
-                                  ? `Desactiva "Bloquear todas las conexiones entrantes" en Seguridad de Windows (${formatProfiles(fw().activeProfiles)}) o pasa a Red Privada.`
-                                  : `Falta permiso entrante para ${formatProfiles(fw().activeProfiles)} (puerto ${status().port}).`}
+                                  ? t(
+                                      `Turn off "Block all incoming connections" in Windows Security (${formatProfiles(fw().activeProfiles)}) or switch to Private Network.`,
+                                      `Desactiva "Bloquear todas las conexiones entrantes" en Seguridad de Windows (${formatProfiles(fw().activeProfiles)}) o pasa a Red Privada.`,
+                                    )
+                                  : t(
+                                      `Missing inbound permission for ${formatProfiles(fw().activeProfiles)} (port ${status().port}).`,
+                                      `Falta permiso entrante para ${formatProfiles(fw().activeProfiles)} (puerto ${status().port}).`,
+                                    )}
                             </span>
                             <Show when={fw().error}>
                               {(err) => <span class="sm-fw-err">{err()}</span>}
@@ -245,18 +270,19 @@ export function initMobileRemoteModal(): {
                             type="button"
                           >
                             {authorizingFw()
-                              ? 'Aplicando...'
+                              ? t('Applying...', 'Aplicando...')
                               : fw().ok
-                                ? 'Reaplicar'
-                                : 'Permitir en Firewall'}
+                                ? t('Reapply', 'Reaplicar')
+                                : t('Allow in Firewall', 'Permitir en Firewall')}
                           </button>
                         </div>
                         <Show when={(fw().thirdPartyFirewalls?.length ?? 0) > 0}>
                           <div class="sm-fw-av">
-                            Firewall de antivirus detectado:{' '}
-                            <strong>{fw().thirdPartyFirewalls?.join(', ')}</strong>. Si no
-                            carga desde el celular, permite <code>Acustika.exe</code> o el
-                            puerto <code>{status().port}</code> ahí también.
+                            {t('Antivirus firewall detected:', 'Firewall de antivirus detectado:')}{' '}
+                            <strong>{fw().thirdPartyFirewalls?.join(', ')}</strong>.{' '}
+                            {t('If your phone fails to connect, allow', 'Si no carga desde el celular, permite')}{' '}
+                            <code>Acustika.exe</code> {t('or port', 'o el puerto')}{' '}
+                            <code>{status().port}</code> {t('there as well.', 'ahí también.')}
                           </div>
                         </Show>
                       </div>

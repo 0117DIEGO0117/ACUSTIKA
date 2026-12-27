@@ -1,5 +1,6 @@
 import { createSignal, Show } from 'solid-js';
 import { render } from 'solid-js/web';
+import { t } from '../i18n';
 import type { AcustikaConfig, YtMusicPlayerApi } from '../types';
 import cssText from './videoToggle.css?inline';
 
@@ -174,7 +175,7 @@ export function initVideoToggle(
                 on:click={() => applyVideoState(false, true, true)}
                 type="button"
               >
-                Canción
+                {t('Song', 'Canción')}
               </button>
               <button
                 classList={{ active: videoShown() }}

@@ -2,6 +2,7 @@ import { createEffect, createMemo, createSignal, For, onCleanup, Show } from 'so
 import { render } from 'solid-js/web';
 import { DEFAULT_ACUSTIKA_CONFIG } from '../config/defaults';
 import { tauriInvoke } from '../core/tauriIpc';
+import { t } from '../i18n';
 import type { AcustikaConfig, ImmersiveConfig, SongInfo, YtMusicPlayerApi } from '../types';
 import { DEFAULT_PALETTE, extractSongPalette, type SongPalette } from '../utils/palette';
 import { romanizeLine } from '../utils/romanize';
@@ -323,29 +324,29 @@ export function initImmersiveMode(
 
           <div class="sim-actions" classList={{ visible: actionsVisible() || sidebarOpen() }}>
             <button class="sim-pill" on:click={onOpenMobileQr} type="button">
-              Móvil QR
+              {t('Mobile QR', 'Móvil QR')}
             </button>
             <button class="sim-pill" on:click={() => setSidebarOpen(!sidebarOpen())} type="button">
-              Personalizar
+              {t('Customize', 'Personalizar')}
             </button>
             <button
               class="sim-pill"
               on:click={() => window.__acustikaOpenAudioEq?.()}
-              title="Ecualizador y Audio FX (Alt+E)"
+              title={t('Equalizer & Audio FX (Alt+E)', 'Ecualizador y Audio FX (Alt+E)')}
               type="button"
             >
-              Audio y EQ
+              {t('Audio & EQ', 'Audio y EQ')}
             </button>
             <button
               class="sim-pill"
               on:click={() => window.__acustikaOpenVisualMenu?.(false)}
-              title="Cambiar visualización (Shift+V)"
+              title={t('Switch visualizer (Shift+V)', 'Cambiar visualización (Shift+V)')}
               type="button"
             >
-              Apariencias
+              {t('Appearances', 'Apariencias')}
             </button>
             <button class="sim-pill" on:click={() => void setOpen(false)} type="button">
-              Salir
+              {t('Exit', 'Salir')}
             </button>
           </div>
 
@@ -360,7 +361,7 @@ export function initImmersiveMode(
                   classList={{ spinning: getPlaying() }}
                   draggable={false}
                   src={s().imageSrc || ''}
-                  alt={s().title || 'Portada'}
+                  alt={s().title || t('Cover', 'Portada')}
                 />
                 <Show when={im().coverShape === 'vinyl'}>
                   <div class="sim-vinyl-grooves" />
@@ -369,7 +370,7 @@ export function initImmersiveMode(
               </div>
 
               <div class="sim-meta">
-                <div class="sim-title">{s().title || 'Sin reproducción'}</div>
+                <div class="sim-title">{s().title || t('No playback', 'Sin reproducción')}</div>
                 <div class="sim-artist">
                   {[s().artist, s().album].filter(Boolean).join(' · ') || 'Acustika'}
                 </div>
@@ -400,7 +401,7 @@ export function initImmersiveMode(
                       class="sim-icon-btn"
                       classList={{ active: getLiked() }}
                       on:click={() => onCmd('like')}
-                      title="Me gusta"
+                      title={t('Like', 'Me gusta')}
                       type="button"
                     >
                       <svg
@@ -417,7 +418,7 @@ export function initImmersiveMode(
                     <button
                       class="sim-icon-btn"
                       on:click={() => onCmd('previous')}
-                      title="Anterior"
+                      title={t('Previous', 'Anterior')}
                       type="button"
                     >
                       <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24">
@@ -427,7 +428,7 @@ export function initImmersiveMode(
                     <button
                       class="sim-play-btn"
                       on:click={() => onCmd('toggle-play')}
-                      title="Reproducir o pausar"
+                      title={t('Play or pause', 'Reproducir o pausar')}
                       type="button"
                     >
                       <Show
@@ -446,7 +447,7 @@ export function initImmersiveMode(
                     <button
                       class="sim-icon-btn"
                       on:click={() => onCmd('next')}
-                      title="Siguiente"
+                      title={t('Next', 'Siguiente')}
                       type="button"
                     >
                       <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24">
@@ -485,10 +486,14 @@ export function initImmersiveMode(
                 ref={setScrollEl}
               >
                 <Show when={!s().videoId}>
-                  <div class="acustika-sl-status">♪ Reproduce una canción para ver su letra.</div>
+                  <div class="acustika-sl-status">
+                    {t('♪ Play a song to view its lyrics.', '♪ Reproduce una canción para ver su letra.')}
+                  </div>
                 </Show>
                 <Show when={Boolean(s().videoId) && curLyrics().state === 'fetching'}>
-                  <div class="acustika-sl-status">Buscando letra en {lyricsStore.provider}...</div>
+                  <div class="acustika-sl-status">
+                    {t(`Searching lyrics on ${lyricsStore.provider}...`, `Buscando letra en ${lyricsStore.provider}...`)}
+                  </div>
                 </Show>
                 <Show when={Boolean(s().videoId) && curLyrics().state !== 'fetching'}>
                   <Show
@@ -496,7 +501,10 @@ export function initImmersiveMode(
                       <Show
                         fallback={
                           <div class="acustika-sl-status">
-                            No hay letra disponible en {lyricsStore.provider}.
+                            {t(
+                              `No lyrics available on ${lyricsStore.provider}.`,
+                              `No hay letra disponible en ${lyricsStore.provider}.`,
+                            )}
                           </div>
                         }
                         when={plainLines().length > 0}
@@ -583,13 +591,13 @@ export function initImmersiveMode(
           <aside class="sim-sidebar" classList={{ open: sidebarOpen() }}>
             <div class="sim-sidebar-head">
               <div>
-                <h2 class="sim-sidebar-title">Personalizar vista</h2>
-                <p class="sim-sidebar-sub">Cambios en tiempo real</p>
+                <h2 class="sim-sidebar-title">{t('Customize view', 'Personalizar vista')}</h2>
+                <p class="sim-sidebar-sub">{t('Live changes', 'Cambios en tiempo real')}</p>
               </div>
               <button
                 class="sim-sidebar-close"
                 on:click={() => setSidebarOpen(false)}
-                title="Ocultar panel"
+                title={t('Hide panel', 'Ocultar panel')}
                 type="button"
               >
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -600,110 +608,110 @@ export function initImmersiveMode(
 
             <div class="sim-sidebar-body">
               <section class="sim-section">
-                <h3 class="sim-section-title">Distribución</h3>
+                <h3 class="sim-section-title">{t('Layout', 'Distribución')}</h3>
                 <SegmentedGroup
-                  label="Posición de foto y letra"
+                  label={t('Artwork & lyrics placement', 'Posición de foto y letra')}
                   onSelect={(layout) => setIm({ layout })}
                   options={[
-                    ['cover-left', 'Foto izq.'],
-                    ['centered', 'En el medio'],
-                    ['cover-right', 'Foto der.'],
+                    ['cover-left', t('Left', 'Foto izq.')],
+                    ['centered', t('Centered', 'En el medio')],
+                    ['cover-right', t('Right', 'Foto der.')],
                   ]}
                   value={im().layout}
                 />
               </section>
 
               <section class="sim-section">
-                <h3 class="sim-section-title">Foto / Carátula</h3>
+                <h3 class="sim-section-title">{t('Artwork', 'Foto / Carátula')}</h3>
                 <SegmentedGroup
-                  label="Estilo de carátula"
+                  label={t('Artwork shape', 'Estilo de carátula')}
                   onSelect={(coverShape) => setIm({ coverShape })}
                   options={[
-                    ['rounded', 'Suave'],
-                    ['square', 'Cuadrada'],
-                    ['circle', 'Círculo'],
-                    ['vinyl', 'Vinilo'],
+                    ['rounded', t('Soft', 'Suave')],
+                    ['square', t('Square', 'Cuadrada')],
+                    ['circle', t('Circle', 'Círculo')],
+                    ['vinyl', t('Vinyl', 'Vinilo')],
                   ]}
                   value={im().coverShape}
                 />
                 <SegmentedGroup
-                  label="Tamaño de carátula"
+                  label={t('Artwork size', 'Tamaño de carátula')}
                   onSelect={(coverSize) => setIm({ coverSize })}
                   options={[
-                    ['small', 'Pequeña'],
-                    ['medium', 'Mediana'],
-                    ['large', 'Grande'],
+                    ['small', t('Small', 'Pequeña')],
+                    ['medium', t('Medium', 'Mediana')],
+                    ['large', t('Large', 'Grande')],
                   ]}
                   value={im().coverSize}
                 />
                 <SwitchRow
                   checked={im().coverGlow}
-                  label="Sombra y brillo de portada"
+                  label={t('Cover shadow & glow', 'Sombra y brillo de portada')}
                   onToggle={(coverGlow) => setIm({ coverGlow })}
                 />
                 <SwitchRow
                   checked={im().showControls}
-                  label="Mostrar barra de reproducción"
+                  label={t('Show playback controls', 'Mostrar barra de reproducción')}
                   onToggle={(showControls) => setIm({ showControls })}
                 />
               </section>
 
               <section class="sim-section">
-                <h3 class="sim-section-title">Tema de letra</h3>
+                <h3 class="sim-section-title">{t('Lyrics Theme', 'Tema de letra')}</h3>
                 <SegmentedGroup
-                  label="Estilo visual"
+                  label={t('Visual style', 'Estilo visual')}
                   onSelect={(lyricsTheme) => setIm({ lyricsTheme })}
                   options={[
                     ['glass-glow', 'Glass'],
-                    ['album-accent', 'Color álbum'],
+                    ['album-accent', t('Album Color', 'Color álbum')],
                     ['karaoke-pop', 'Karaoke'],
                     ['minimal', 'Minimal'],
                   ]}
                   value={im().lyricsTheme}
                 />
                 <SegmentedGroup
-                  label="Alineación del texto"
+                  label={t('Text alignment', 'Alineación del texto')}
                   onSelect={(lyricsAlign) => setIm({ lyricsAlign })}
                   options={[
-                    ['left', 'Izquierda'],
-                    ['center', 'Centro'],
-                    ['right', 'Derecha'],
+                    ['left', t('Left', 'Izquierda')],
+                    ['center', t('Center', 'Centro')],
+                    ['right', t('Right', 'Derecha')],
                   ]}
                   value={im().lyricsAlign}
                 />
                 <SegmentedGroup
-                  label="Tamaño de la letra"
+                  label={t('Lyrics size', 'Tamaño de la letra')}
                   onSelect={(lyricsSize) => setIm({ lyricsSize })}
                   options={[
                     ['normal', 'Normal'],
-                    ['large', 'Grande'],
-                    ['xlarge', 'Gigante'],
+                    ['large', t('Large', 'Grande')],
+                    ['xlarge', t('Huge', 'Gigante')],
                   ]}
                   value={im().lyricsSize}
                 />
                 <SwitchRow
                   checked={im().showRomanization}
-                  label="Romanización automática"
+                  label={t('Auto romanization', 'Romanización automática')}
                   onToggle={(showRomanization) => setIm({ showRomanization })}
                 />
               </section>
 
               <section class="sim-section">
-                <h3 class="sim-section-title">Fondo y pantalla</h3>
+                <h3 class="sim-section-title">{t('Background & Display', 'Fondo y pantalla')}</h3>
                 <SegmentedGroup
-                  label="Fondo acorde a la canción"
+                  label={t('Song-reactive backdrop', 'Fondo acorde a la canción')}
                   onSelect={(backgroundStyle) => setIm({ backgroundStyle })}
                   options={[
-                    ['ambient-glow', 'Ambiente'],
-                    ['dynamic-gradient', 'Degradado'],
-                    ['solid-tint', 'Tono sólido'],
-                    ['pure-dark', 'Oscuro'],
+                    ['ambient-glow', t('Ambient', 'Ambiente')],
+                    ['dynamic-gradient', t('Gradient', 'Degradado')],
+                    ['solid-tint', t('Solid tint', 'Tono sólido')],
+                    ['pure-dark', t('Dark', 'Oscuro')],
                   ]}
                   value={im().backgroundStyle}
                 />
                 <div class="sim-control-group">
                   <div class="sim-range-header">
-                    <span class="sim-control-label">Contraste del fondo</span>
+                    <span class="sim-control-label">{t('Background dim', 'Contraste del fondo')}</span>
                     <span class="sim-range-val">{im().bgDim}%</span>
                   </div>
                   <input
@@ -719,8 +727,8 @@ export function initImmersiveMode(
                 </div>
                 <SwitchRow
                   checked={im().useOsFullscreen}
-                  description="Ocupa todo el monitor al activar"
-                  label="Pantalla completa del sistema"
+                  description={t('Fill the entire display when entering Immersive', 'Ocupa todo el monitor al activar')}
+                  label={t('System fullscreen', 'Pantalla completa del sistema')}
                   onToggle={(useOsFullscreen) => setIm({ useOsFullscreen })}
                 />
               </section>
@@ -728,7 +736,7 @@ export function initImmersiveMode(
 
             <div class="sim-sidebar-footer">
               <button class="sim-reset-btn" on:click={resetStyle} type="button">
-                Restablecer estilo predeterminado
+                {t('Reset default style', 'Restablecer estilo predeterminado')}
               </button>
             </div>
           </aside>

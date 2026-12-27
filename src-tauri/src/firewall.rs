@@ -63,15 +63,15 @@ async fn run_powershell(script: &str, timeout_secs: u64) -> Result<String, Strin
 
     let out = tokio::time::timeout(Duration::from_secs(timeout_secs), cmd.output())
         .await
-        .map_err(|_| "Tiempo de espera agotado al consultar Firewall".to_string())?
-        .map_err(|e| format!("Error al ejecutar PowerShell: {e}"))?;
+        .map_err(|_| "Timed out while checking Windows Firewall".to_string())?
+        .map_err(|e| format!("Failed to run PowerShell: {e}"))?;
 
     if out.status.success() {
         Ok(String::from_utf8_lossy(&out.stdout).to_string())
     } else {
         let stderr = String::from_utf8_lossy(&out.stderr).trim().to_string();
         Err(if stderr.is_empty() {
-            format!("PowerShell terminó con código {:?}", out.status.code())
+            format!("PowerShell exited with code {:?}", out.status.code())
         } else {
             stderr
         })
@@ -277,7 +277,7 @@ $ok = $fwDisabled -or ((-not $blockAllInbound) -and (-not $blockedByRule) -and (
                     exe_allowed: false,
                     port_allowed: false,
                     third_party_firewalls: Vec::new(),
-                    error: Some(format!("Respuesta inválida de Firewall: {e}")),
+                    error: Some(format!("Invalid Firewall response: {e}")),
                 },
             }
         }

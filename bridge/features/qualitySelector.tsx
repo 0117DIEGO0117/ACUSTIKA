@@ -1,5 +1,6 @@
 import { createSignal, For, Show } from 'solid-js';
 import { render } from 'solid-js/web';
+import { t } from '../i18n';
 import type { AcustikaConfig, YtMusicPlayerApi } from '../types';
 
 const STYLE_TEXT = `
@@ -112,7 +113,7 @@ export function initQualitySelector(
               refresh();
               setOpen(!open());
             }}
-            title="Cambiar calidad de reproducción"
+            title={t('Change playback quality', 'Cambiar calidad de reproducción')}
             type="button"
           >
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

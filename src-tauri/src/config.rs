@@ -182,7 +182,7 @@ impl Default for AuthorizedDevice {
     fn default() -> Self {
         Self {
             id: String::new(),
-            name: "Dispositivo móvil".to_string(),
+            name: "Mobile device".to_string(),
             added_at: 0,
             last_seen_at: 0,
         }
@@ -334,7 +334,7 @@ pub struct LastSongConfig {
     pub position: f64,
 }
 
-const CURRENT_SCHEMA_VERSION: u32 = 5;
+const CURRENT_SCHEMA_VERSION: u32 = 6;
 
 fn zero_schema_version() -> u32 {
     0
@@ -387,7 +387,7 @@ pub struct AcustikaConfig {
 impl Default for AcustikaConfig {
     fn default() -> Self {
         Self {
-            language: "es".to_string(),
+            language: "en".to_string(),
             main_style: "liquid-glass".to_string(),
             tray: false,
             always_on_top: false,
@@ -463,6 +463,9 @@ fn migrate_legacy_preset(cfg: &mut AcustikaConfig) -> bool {
     if cfg.schema_version < 5 && cfg.visualizers.book_theme == "lavender" {
         cfg.visualizers.book_theme = "cream".to_string();
         cfg.visualizers.book_style = "matchcut".to_string();
+    }
+    if cfg.schema_version < 6 && (cfg.language.trim().is_empty() || cfg.language == "es") {
+        cfg.language = "en".to_string();
     }
     cfg.schema_version = CURRENT_SCHEMA_VERSION;
     true
@@ -553,7 +556,7 @@ mod tests {
     #[test]
     fn default_config_preserves_expected_preset() {
         let cfg = AcustikaConfig::default();
-        assert_eq!(cfg.language, "es");
+        assert_eq!(cfg.language, "en");
         assert_eq!(cfg.like_buttons, "hide");
         assert_eq!(cfg.immersive.layout, "cover-left");
         assert_eq!(cfg.immersive.cover_shape, "vinyl");

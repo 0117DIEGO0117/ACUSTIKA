@@ -9,6 +9,7 @@ import {
   playYtmTarget,
   searchYtmCatalog,
 } from '../core/playerBridge';
+import { isEs, t } from '../i18n';
 import type {
   AcustikaConfig,
   AudioEnergySnapshot,
@@ -47,16 +48,39 @@ interface StageCardModel {
   params?: string;
 }
 
-const STYLE_OPTIONS: ReadonlyArray<{ id: StageStyle; name: string; desc: string }> = [
-  { id: 'classic', name: 'Classic', desc: 'Carrusel 3D y dock flotante' },
-  { id: 'stage', name: 'Stage', desc: 'Reloj, tarjetas y letra focus' },
-  { id: 'cinematic', name: 'Cinematic', desc: 'Escenario limpio y letra gigante' },
+const STYLE_OPTIONS: ReadonlyArray<{ id: StageStyle; name: string; readonly desc: string }> = [
+  {
+    id: 'classic',
+    name: 'Classic',
+    get desc() {
+      return t('3D carousel & floating dock', 'Carrusel 3D y dock flotante');
+    },
+  },
+  {
+    id: 'stage',
+    name: 'Stage',
+    get desc() {
+      return t('Clock, cards & focus lyrics', 'Reloj, tarjetas y letra focus');
+    },
+  },
+  {
+    id: 'cinematic',
+    name: 'Cinematic',
+    get desc() {
+      return t('Clean stage & giant lyrics', 'Escenario limpio y letra gigante');
+    },
+  },
 ];
 
-const MATERIAL_OPTIONS: ReadonlyArray<{ id: StageMaterial; label: string }> = [
+const MATERIAL_OPTIONS: ReadonlyArray<{ id: StageMaterial; readonly label: string }> = [
   { id: 'liquid-glass', label: 'Liquid Glass' },
   { id: 'water', label: 'Water' },
-  { id: 'fluid', label: 'Fluido' },
+  {
+    id: 'fluid',
+    get label() {
+      return t('Fluid', 'Fluido');
+    },
+  },
 ];
 
 function formatTime(sec: number): string {
@@ -65,7 +89,7 @@ function formatTime(sec: number): string {
 }
 
 function formatClockDate(now: Date): string {
-  const formatted = now.toLocaleDateString('es-ES', {
+  const formatted = now.toLocaleDateString(isEs() ? 'es-ES' : 'en-US', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -280,7 +304,7 @@ export function initStageMode(
     const queue = queueItems();
     const currentCard: StageCardModel = {
       key: `cur-${current.videoId || 'idle'}`,
-      title: current.title || 'Elige una canción',
+      title: current.title || t('Choose a song', 'Elige una canción'),
       artist: current.artist || 'YouTube Music',
       thumbnail: current.imageSrc || homePicks()[0]?.thumbnail || '',
       videoId: current.videoId || undefined,
@@ -315,7 +339,7 @@ export function initStageMode(
       list.push({
         key: `home-${pick.videoId || pick.playlistId || pick.title}`,
         title: pick.title,
-        artist: pick.subtitle || 'Recomendado',
+        artist: pick.subtitle || t('Recommended', 'Recomendado'),
         thumbnail: pick.thumbnail,
         videoId: pick.videoId,
         playlistId: pick.playlistId,
@@ -452,7 +476,7 @@ export function initStageMode(
                   setDrawerMode('none');
                   setPopoverOpen((v) => !v);
                 }}
-                title="Estilos y temas Liquid Glass"
+                title={t('Liquid Glass styles & themes', 'Estilos y temas Liquid Glass')}
                 type="button"
               >
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
@@ -464,7 +488,7 @@ export function initStageMode(
               <button
                 class="st-icon-circle"
                 on:click={() => onCmd('previous')}
-                title="Canción anterior"
+                title={t('Previous track', 'Canción anterior')}
                 type="button"
               >
                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -475,7 +499,7 @@ export function initStageMode(
               <button
                 class="st-icon-circle"
                 on:click={() => onCmd('next')}
-                title="Siguiente canción"
+                title={t('Next track', 'Siguiente canción')}
                 type="button"
               >
                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -497,11 +521,11 @@ export function initStageMode(
                 <input
                   class="st-search-input"
                   onInput={(e) => setSearchQuery(e.currentTarget.value)}
-                  placeholder="Buscar en YouTube Music..."
+                  placeholder={t('Search YouTube Music...', 'Buscar en YouTube Music...')}
                   type="text"
                   value={searchQuery()}
                 />
-                <button class="st-search-go" title="Buscar" type="submit">
+                <button class="st-search-go" title={t('Search', 'Buscar')} type="submit">
                   <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                     <path d="M5 12h14m-6-6 6 6-6 6" />
                   </svg>
@@ -516,7 +540,7 @@ export function initStageMode(
                   setDrawerMode('none');
                   setPopoverOpen((v) => !v);
                 }}
-                title="Liquid Glass, Water y Temas"
+                title={t('Liquid Glass, Water & Themes', 'Liquid Glass, Water y Temas')}
                 type="button"
               >
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -533,7 +557,7 @@ export function initStageMode(
                   setQueueItems(getYtmQueueItems());
                   setDrawerMode((m) => (m === 'queue' ? 'none' : 'queue'));
                 }}
-                title="Cola de reproducción"
+                title={t('Up next queue', 'Cola de reproducción')}
                 type="button"
               >
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -546,7 +570,7 @@ export function initStageMode(
               <button
                 class="st-icon-flat"
                 on:click={() => onOpenMobileQr()}
-                title="Control móvil (QR)"
+                title={t('Mobile Remote (QR)', 'Control móvil (QR)')}
                 type="button"
               >
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -562,17 +586,17 @@ export function initStageMode(
                     toggle(false, false);
                     openGoogleAccountLogin(false);
                   }}
-                  title="Iniciar sesión con tu cuenta de Google"
+                  title={t('Sign in with your Google account', 'Iniciar sesión con tu cuenta de Google')}
                   type="button"
                 >
-                  Acceder
+                  {t('Sign in', 'Acceder')}
                 </button>
               </Show>
 
               <button
                 class="st-icon-flat"
                 on:click={() => window.__acustikaOpenAudioEq?.()}
-                title="Ecualizador y Audio FX (Alt+E)"
+                title={t('Equalizer & Audio FX (Alt+E)', 'Ecualizador y Audio FX (Alt+E)')}
                 type="button"
               >
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -583,7 +607,7 @@ export function initStageMode(
               <button
                 class="st-icon-flat"
                 on:click={() => window.__acustikaOpenVisualMenu?.(false)}
-                title="Apariencias y Visualizaciones (Shift+V)"
+                title={t('Appearances & Visualizers (Shift+V)', 'Apariencias y Visualizaciones (Shift+V)')}
                 type="button"
               >
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -596,7 +620,7 @@ export function initStageMode(
               <button
                 class="st-icon-flat"
                 on:click={() => onOpenSettings()}
-                title="Configuración Acustika"
+                title={t('Acustika Settings', 'Configuración Acustika')}
                 type="button"
               >
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -608,7 +632,7 @@ export function initStageMode(
               <button
                 class="st-icon-flat"
                 on:click={() => toggle(false, true)}
-                title="Volver a YouTube Music estándar"
+                title={t('Back to standard YouTube Music', 'Volver a YouTube Music estándar')}
                 type="button"
               >
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -621,7 +645,7 @@ export function initStageMode(
             <Show when={popoverOpen()}>
               <div class="st-popover st-glass-surface" on:click={(e) => e.stopPropagation()}>
                 <div>
-                  <p class="st-pop-heading">Estilo de reproductor</p>
+                  <p class="st-pop-heading">{t('Player style', 'Estilo de reproductor')}</p>
                   <div class="st-style-list">
                     <For each={STYLE_OPTIONS}>
                       {(opt) => (
@@ -644,7 +668,7 @@ export function initStageMode(
                 </div>
 
                 <div>
-                  <p class="st-pop-heading">Material visual</p>
+                  <p class="st-pop-heading">{t('Visual material', 'Material visual')}</p>
                   <div class="st-seg-group">
                     <For each={MATERIAL_OPTIONS}>
                       {(mat) => (
@@ -666,7 +690,7 @@ export function initStageMode(
                 </div>
 
                 <div>
-                  <p class="st-pop-heading">Distribución</p>
+                  <p class="st-pop-heading">{t('Layout', 'Distribución')}</p>
                   <div class="st-seg-group">
                     <For each={[['standard', 'Standard'], ['lyric-focus', 'Lyric Focus']] as Array<[StageLayout, string]>}>
                       {([id, label]) => (
@@ -688,9 +712,9 @@ export function initStageMode(
                 </div>
 
                 <div>
-                  <p class="st-pop-heading">Otras canciones</p>
+                  <p class="st-pop-heading">{t('Other songs', 'Otras canciones')}</p>
                   <div class="st-seg-group">
-                    <For each={[['shown', 'Visibles'], ['dimmed', 'Difuminadas']] as Array<[StageOtherSongs, string]>}>
+                    <For each={[['shown', () => t('Shown', 'Visibles')], ['dimmed', () => t('Dimmed', 'Difuminadas')]] as Array<[StageOtherSongs, () => string]>}>
                       {([id, label]) => (
                         <button
                           class="st-seg-btn"
@@ -702,7 +726,7 @@ export function initStageMode(
                           }
                           type="button"
                         >
-                          {label}
+                          {label()}
                         </button>
                       )}
                     </For>
@@ -710,7 +734,7 @@ export function initStageMode(
                 </div>
 
                 <div>
-                  <p class="st-pop-heading">Tema de color</p>
+                  <p class="st-pop-heading">{t('Color theme', 'Tema de color')}</p>
                   <div class="st-theme-grid">
                     <For each={STAGE_THEMES}>
                       {(theme) => (
@@ -733,7 +757,7 @@ export function initStageMode(
                 </div>
 
                 <label class="st-pop-check">
-                  <span>Activar en reproductor principal</span>
+                  <span>{t('Enable in expanded player', 'Activar en reproductor principal')}</span>
                   <input
                     checked={getConfig().stageVisuals.enabled}
                     onChange={(e) => {
@@ -748,7 +772,7 @@ export function initStageMode(
                 </label>
 
                 <label class="st-pop-check">
-                  <span>Fondo con portada del álbum</span>
+                  <span>{t('Album art backdrop', 'Fondo con portada del álbum')}</span>
                   <input
                     checked={getConfig().stageVisuals.albumBackdrop}
                     onChange={(e) =>
@@ -761,7 +785,7 @@ export function initStageMode(
                 </label>
 
                 <label class="st-pop-check">
-                  <span>Reloj wireframe en pantalla</span>
+                  <span>{t('On-screen wireframe clock', 'Reloj wireframe en pantalla')}</span>
                   <input
                     checked={getConfig().stageVisuals.showClock}
                     onChange={(e) =>
@@ -774,7 +798,12 @@ export function initStageMode(
                 </label>
 
                 <label class="st-pop-check">
-                  <span>Velocidad fluida ({getConfig().stageVisuals.fluidIntensity.toFixed(1)}x)</span>
+                  <span>
+                    {t(
+                      `Fluid speed (${getConfig().stageVisuals.fluidIntensity.toFixed(1)}x)`,
+                      `Velocidad fluida (${getConfig().stageVisuals.fluidIntensity.toFixed(1)}x)`,
+                    )}
+                  </span>
                 </label>
                 <input
                   class="st-pop-range"
@@ -796,7 +825,11 @@ export function initStageMode(
             <Show when={drawerMode() !== 'none'}>
               <div class="st-drawer st-glass-surface" on:click={(e) => e.stopPropagation()}>
                 <div class="st-drawer-head">
-                  <span>{drawerMode() === 'search' ? 'Resultados en YouTube Music' : 'Cola de reproducción'}</span>
+                  <span>
+                    {drawerMode() === 'search'
+                      ? t('YouTube Music Results', 'Resultados en YouTube Music')
+                      : t('Up Next Queue', 'Cola de reproducción')}
+                  </span>
                   <button class="st-icon-flat" on:click={() => setDrawerMode('none')} type="button">
                     ✕
                   </button>
@@ -804,10 +837,14 @@ export function initStageMode(
 
                 <Show when={drawerMode() === 'search'}>
                   <Show when={searchLoading()}>
-                    <div class="st-lyrics-empty">Buscando en YouTube Music...</div>
+                    <div class="st-lyrics-empty">
+                      {t('Searching YouTube Music...', 'Buscando en YouTube Music...')}
+                    </div>
                   </Show>
                   <Show when={!searchLoading() && searchItems().length === 0}>
-                    <div class="st-lyrics-empty">Sin resultados para esa búsqueda</div>
+                    <div class="st-lyrics-empty">
+                      {t('No results for that query', 'Sin resultados para esa búsqueda')}
+                    </div>
                   </Show>
                   <For each={searchItems()}>
                     {(item) => (
@@ -835,7 +872,9 @@ export function initStageMode(
 
                 <Show when={drawerMode() === 'queue'}>
                   <Show when={queueItems().length === 0}>
-                    <div class="st-lyrics-empty">No hay canciones en cola todavía</div>
+                    <div class="st-lyrics-empty">
+                      {t('No songs in queue yet', 'No hay canciones en cola todavía')}
+                    </div>
                   </Show>
                   <For each={queueItems()}>
                     {(item) => (
@@ -927,12 +966,12 @@ export function initStageMode(
                     fallback={
                       <div class="st-lyrics-empty">
                         {lyricsStore.entries[lyricsStore.provider]?.state === 'fetching'
-                          ? 'Buscando letra sincronizada...'
+                          ? t('Searching synced lyrics...', 'Buscando letra sincronizada...')
                           : lyricsStore.entries[lyricsStore.provider]?.data?.plainText
                             ? lyricsStore.entries[lyricsStore.provider]?.data?.plainText
                             : getSong().title
-                              ? 'Sin letra sincronizada disponible'
-                              : 'Reproduce una canción para ver letras'}
+                              ? t('No synced lyrics available', 'Sin letra sincronizada disponible')
+                              : t('Play a song to view lyrics', 'Reproduce una canción para ver letras')}
                       </div>
                     }
                   >
@@ -983,7 +1022,7 @@ export function initStageMode(
               <button
                 class="st-icon-flat"
                 on:click={() => onCmd('previous')}
-                title="Anterior"
+                title={t('Previous', 'Anterior')}
                 type="button"
               >
                 <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
@@ -994,7 +1033,7 @@ export function initStageMode(
               <button
                 class="st-icon-flat"
                 on:click={() => onCmd('toggle-play')}
-                title={getPlaying() ? 'Pausar' : 'Reproducir'}
+                title={getPlaying() ? t('Pause', 'Pausar') : t('Play', 'Reproducir')}
                 type="button"
               >
                 <Show
@@ -1014,7 +1053,7 @@ export function initStageMode(
               <button
                 class="st-icon-flat"
                 on:click={() => onCmd('next')}
-                title="Siguiente"
+                title={t('Next', 'Siguiente')}
                 type="button"
               >
                 <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
@@ -1029,7 +1068,7 @@ export function initStageMode(
               </Show>
               <div class="st-dock-info">
                 <div class="st-dock-top">
-                  <span class="st-dock-title">{getSong().title || 'Sin reproducción'}</span>
+                  <span class="st-dock-title">{getSong().title || t('No playback', 'Sin reproducción')}</span>
                   <span class="st-dock-times">
                     {formatTime(getTimeMs() / 1000)} / {formatTime(getSong().songDuration)}
                   </span>
@@ -1074,7 +1113,7 @@ export function initStageMode(
                       c.stageVisuals.layout === 'lyric-focus' ? 'standard' : 'lyric-focus';
                   })
                 }
-                title="Alternar Lyric Focus / Carrusel"
+                title={t('Toggle Lyric Focus / Carousel', 'Alternar Lyric Focus / Carrusel')}
                 type="button"
               >
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1090,7 +1129,7 @@ export function initStageMode(
                   setQueueItems(getYtmQueueItems());
                   setDrawerMode((m) => (m === 'queue' ? 'none' : 'queue'));
                 }}
-                title="Cola de reproducción"
+                title={t('Up next queue', 'Cola de reproducción')}
                 type="button"
               >
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1107,7 +1146,10 @@ export function initStageMode(
                     c.stageVisuals.material = order[nextIdx];
                   })
                 }
-                title={`Material actual: ${getConfig().stageVisuals.material}`}
+                title={t(
+                  `Current material: ${getConfig().stageVisuals.material}`,
+                  `Material actual: ${getConfig().stageVisuals.material}`,
+                )}
                 type="button"
               >
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type {
   BrowseItemKind,
   RemoteBrowseItem,
@@ -467,7 +468,7 @@ export function parseQueueItems(items: RawQueueItem[]): RemoteQueueItem[] {
     result.push({
       index: i,
       videoId: renderer.videoId ?? '',
-      title: title || 'Sin título',
+      title: title || t('Untitled', 'Sin título'),
       artist,
       duration,
       thumbnail,

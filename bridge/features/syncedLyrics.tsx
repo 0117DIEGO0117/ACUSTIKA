@@ -1,5 +1,6 @@
 import { createEffect, createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import { render } from 'solid-js/web';
+import { t } from '../i18n';
 import type { AcustikaConfig, SongInfo, YtMusicPlayerApi } from '../types';
 import { romanizeLine } from '../utils/romanize';
 import {
@@ -147,7 +148,7 @@ export function initSyncedLyricsTab(
             }}
             type="button"
           >
-            Reintentar
+            {t('Retry', 'Reintentar')}
           </button>
         </div>
 
@@ -158,10 +159,14 @@ export function initSyncedLyricsTab(
           ref={setListEl}
         >
           <Show when={!getSong().videoId}>
-            <div class="acustika-sl-status">♪ Reproduce una canción para ver su letra.</div>
+            <div class="acustika-sl-status">
+              {t('♪ Play a song to view its lyrics.', '♪ Reproduce una canción para ver su letra.')}
+            </div>
           </Show>
           <Show when={Boolean(getSong().videoId) && entry().state === 'fetching'}>
-            <div class="acustika-sl-status">Buscando letra en {lyricsStore.provider}...</div>
+            <div class="acustika-sl-status">
+              {t(`Searching lyrics on ${lyricsStore.provider}...`, `Buscando letra en ${lyricsStore.provider}...`)}
+            </div>
           </Show>
           <Show when={Boolean(getSong().videoId) && entry().state !== 'fetching'}>
             <Show
@@ -169,7 +174,10 @@ export function initSyncedLyricsTab(
                 <Show
                   fallback={
                     <div class="acustika-sl-status">
-                      No se encontró letra en {lyricsStore.provider}. Prueba otro proveedor arriba.
+                      {t(
+                        `No lyrics found on ${lyricsStore.provider}. Try another provider above.`,
+                        `No se encontró letra en ${lyricsStore.provider}. Prueba otro proveedor arriba.`,
+                      )}
                     </div>
                   }
                   when={entry().data?.plainText}

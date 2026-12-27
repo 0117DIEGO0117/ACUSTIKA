@@ -1,6 +1,6 @@
 {
   "name": "acustika",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "author": "Diego (@0117DIEGO0117)",
@@ -9,7 +9,7 @@
     "type": "git",
     "url": "https://github.com/0117DIEGO0117/acustika.git"
   },
-  "description": "Acustika - Cliente de escritorio ligero en Rust y Tauri para YouTube Music con Modo Inmersivo, letras sincronizadas y control móvil Wi-Fi.",
+  "description": "Acustika - Lightweight Rust + Tauri v2 desktop client for YouTube Music with Liquid Glass UI, 8 visualizers, synced lyrics, and Wi-Fi mobile remote.",
   "scripts": {
     "dev": "pnpm build:bridge && tauri dev",
     "build:bridge": "vite build",

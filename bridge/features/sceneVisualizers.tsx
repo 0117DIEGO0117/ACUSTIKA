@@ -1,5 +1,6 @@
 import { createEffect, createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import { render } from 'solid-js/web';
+import { t } from '../i18n';
 import type {
   AcustikaConfig,
   AudioEnergySnapshot,
@@ -65,18 +66,29 @@ function getPlainFallbackLines(): string[] {
   return raw.split('\n').filter((x) => x.trim().length > 0);
 }
 
-const SCENARIO_LABELS: Record<SunsetPalette, string> = {
-  'flower-sunset': 'Atardecer',
-  'midnight-sky': 'Noche',
-  'neon-city': 'Ciudad',
-  album: 'Álbum',
-};
+function getScenarioLabel(id: SunsetPalette): string {
+  switch (id) {
+    case 'midnight-sky':
+      return t('Night', 'Noche');
+    case 'neon-city':
+      return t('City', 'Ciudad');
+    case 'album':
+      return t('Album', 'Álbum');
+    default:
+      return t('Sunset', 'Atardecer');
+  }
+}
 
-const PAPER_LABELS: Record<BookTheme, string> = {
-  cream: 'Papel Crema',
-  lavender: 'Lavanda',
-  night: 'Noche',
-};
+function getPaperLabel(id: BookTheme): string {
+  switch (id) {
+    case 'lavender':
+      return t('Lavender', 'Lavanda');
+    case 'night':
+      return t('Night', 'Noche');
+    default:
+      return t('Cream Paper', 'Papel Crema');
+  }
+}
 
 const CAM_WAYPOINTS: ReadonlyArray<[number, number, number, number]> = [
   [0, 0, -1.8, 1.5],
@@ -520,7 +532,7 @@ export function initSceneVisualizers(opts: {
                 }}
                 type="button"
               >
-                Tema: {opts.getConfig().visualizers.auroraPalette}
+                {t('Theme', 'Tema')}: {opts.getConfig().visualizers.auroraPalette}
               </button>
             </Show>
 
@@ -535,7 +547,10 @@ export function initSceneVisualizers(opts: {
                 }}
                 type="button"
               >
-                Estilo: {opts.getConfig().visualizers.bookStyle === 'matchcut' ? 'Match-Cut' : 'Párrafo'}
+                {t('Style', 'Estilo')}:{' '}
+                {opts.getConfig().visualizers.bookStyle === 'matchcut'
+                  ? 'Match-Cut'
+                  : t('Paragraph', 'Párrafo')}
               </button>
               <button
                 class="sv-pill light"
@@ -547,7 +562,7 @@ export function initSceneVisualizers(opts: {
                 }}
                 type="button"
               >
-                {PAPER_LABELS[opts.getConfig().visualizers.bookTheme] || 'Papel'}
+                {getPaperLabel(opts.getConfig().visualizers.bookTheme)}
               </button>
             </Show>
 
@@ -562,7 +577,7 @@ export function initSceneVisualizers(opts: {
                 }}
                 type="button"
               >
-                Carcasa: {opts.getConfig().visualizers.ipodShell}
+                {t('Shell', 'Carcasa')}: {opts.getConfig().visualizers.ipodShell}
               </button>
             </Show>
 
@@ -577,7 +592,7 @@ export function initSceneVisualizers(opts: {
                 }}
                 type="button"
               >
-                Escenario: {SCENARIO_LABELS[opts.getConfig().visualizers.sunsetPalette] || 'Atardecer'}
+                {t('Scenario', 'Escenario')}: {getScenarioLabel(opts.getConfig().visualizers.sunsetPalette)}
               </button>
             </Show>
 
@@ -592,7 +607,10 @@ export function initSceneVisualizers(opts: {
                 }}
                 type="button"
               >
-                Marco: {opts.getConfig().visualizers.lockscreenFrame === 'fullscreen' ? 'Pantalla' : 'iPhone 3D'}
+                {t('Frame', 'Marco')}:{' '}
+                {opts.getConfig().visualizers.lockscreenFrame === 'fullscreen'
+                  ? t('Screen', 'Pantalla')
+                  : 'iPhone 3D'}
               </button>
               <button
                 class="sv-pill"
@@ -604,7 +622,10 @@ export function initSceneVisualizers(opts: {
                 }}
                 type="button"
               >
-                Letras: {opts.getConfig().visualizers.lockscreenStyle === 'cover-lyrics' ? 'Portada' : 'Notificaciones'}
+                {t('Lyrics', 'Letras')}:{' '}
+                {opts.getConfig().visualizers.lockscreenStyle === 'cover-lyrics'
+                  ? t('Cover', 'Portada')
+                  : t('Notifications', 'Notificaciones')}
               </button>
               <button
                 class="sv-pill"
@@ -614,7 +635,7 @@ export function initSceneVisualizers(opts: {
                 }}
                 type="button"
               >
-                Linterna: {flashlightOn() ? 'On' : 'Off'}
+                {t('Flashlight', 'Linterna')}: {flashlightOn() ? 'On' : 'Off'}
               </button>
             </Show>
 
@@ -625,10 +646,10 @@ export function initSceneVisualizers(opts: {
                 (e.currentTarget as HTMLButtonElement).blur();
                 window.__acustikaOpenAudioEq?.();
               }}
-              title="Abrir Ecualizador y Audio FX (Alt+E)"
+              title={t('Open Equalizer & Audio FX (Alt+E)', 'Abrir Ecualizador y Audio FX (Alt+E)')}
               type="button"
             >
-              <span>Audio y EQ</span>
+              <span>{t('Audio & EQ', 'Audio y EQ')}</span>
               <kbd>Alt+E</kbd>
             </button>
 
@@ -641,7 +662,7 @@ export function initSceneVisualizers(opts: {
               }}
               type="button"
             >
-              <span>Apariencias</span>
+              <span>{t('Appearances', 'Apariencias')}</span>
               <kbd>Shift+V</kbd>
             </button>
             <button
@@ -653,7 +674,7 @@ export function initSceneVisualizers(opts: {
               }}
               type="button"
             >
-              <span>Siguiente</span>
+              <span>{t('Next', 'Siguiente')}</span>
               <kbd>F8</kbd>
             </button>
             <button
@@ -665,7 +686,7 @@ export function initSceneVisualizers(opts: {
               }}
               type="button"
             >
-              <span>Salir</span>
+              <span>{t('Exit', 'Salir')}</span>
               <kbd>Esc</kbd>
             </button>
           </div>
@@ -743,7 +764,7 @@ export function initSceneVisualizers(opts: {
             <div class={`sv-paper-creases ${matchCutPage().creaseClass}`} />
             <div class="sv-paper-grain" />
             <div class="sv-book-header">
-              {s().title || 'Sin reproducción'} {s().artist ? `— ${s().artist}` : ''}
+              {s().title || t('No playback', 'Sin reproducción')} {s().artist ? `— ${s().artist}` : ''}
             </div>
 
             <Show
@@ -767,7 +788,14 @@ export function initSceneVisualizers(opts: {
                       fallback={
                         <Show
                           when={getPlainFallbackLines().length > 0}
-                          fallback={<div class="sv-status-empty">♪ Reproduce una canción con letra para abrir el libro.</div>}
+                          fallback={
+                            <div class="sv-status-empty">
+                              {t(
+                                '♪ Play a song with lyrics to open the book.',
+                                '♪ Reproduce una canción con letra para abrir el libro.',
+                              )}
+                            </div>
+                          }
                         >
                           <div class="sv-book-flow">
                             <For each={getPlainFallbackLines()}>
@@ -858,7 +886,7 @@ export function initSceneVisualizers(opts: {
                     <img class="sv-ipod-screen-bg" src={s().imageSrc} alt="" />
                   </Show>
                   <div class="sv-ipod-statusbar">
-                    <span>{opts.getPlaying() ? '▶ Acustika' : '❚❚ Pausa'}</span>
+                    <span>{opts.getPlaying() ? '▶ Acustika' : t('❚❚ Paused', '❚❚ Pausa')}</span>
                     <span class="sv-ipod-battery" />
                   </div>
 
@@ -875,7 +903,7 @@ export function initSceneVisualizers(opts: {
                             />
                           </div>
                           <div class="sv-ipod-np-meta">
-                            <div class="sv-ipod-np-title">{s().title || 'Sin canción'}</div>
+                            <div class="sv-ipod-np-title">{s().title || t('No song', 'Sin canción')}</div>
                             <div class="sv-ipod-np-artist">{s().artist || 'YouTube Music'}</div>
                             <div class="sv-ipod-np-progress">
                               <div class="sv-ipod-bar">
@@ -895,7 +923,7 @@ export function initSceneVisualizers(opts: {
                           <img class="sv-ipod-mini-thumb" src={s().imageSrc} alt="" />
                         </Show>
                         <div class="sv-ipod-lyrics-track">
-                          {s().title || 'Letra'} {s().artist ? `· ${s().artist}` : ''}
+                          {s().title || t('Lyrics', 'Letra')} {s().artist ? `· ${s().artist}` : ''}
                         </div>
                       </div>
                       <div class="sv-ipod-3lines">
@@ -949,7 +977,7 @@ export function initSceneVisualizers(opts: {
                         v.ipodScreen = v.ipodScreen === 'lyrics' ? 'now-playing' : 'lyrics';
                       });
                     }}
-                    title="Alternar pantalla Letras / Carátula"
+                    title={t('Toggle Lyrics / Artwork screen', 'Alternar pantalla Letras / Carátula')}
                     type="button"
                   >
                     MENU
@@ -961,7 +989,7 @@ export function initSceneVisualizers(opts: {
                       flashWheel();
                       opts.onCmd('previous');
                     }}
-                    title="Anterior"
+                    title={t('Previous', 'Anterior')}
                     type="button"
                   >
                     ◀◀
@@ -973,7 +1001,7 @@ export function initSceneVisualizers(opts: {
                       flashWheel();
                       opts.onCmd('next');
                     }}
-                    title="Siguiente"
+                    title={t('Next', 'Siguiente')}
                     type="button"
                   >
                     ▶▶
@@ -985,7 +1013,7 @@ export function initSceneVisualizers(opts: {
                       flashWheel();
                       opts.onCmd('toggle-play');
                     }}
-                    title="Reproducir o pausar"
+                    title={t('Play or pause', 'Reproducir o pausar')}
                     type="button"
                   >
                     ▶❚❚
@@ -997,7 +1025,7 @@ export function initSceneVisualizers(opts: {
                       flashWheel();
                       opts.onCmd('toggle-play');
                     }}
-                    title="Reproducir o pausar"
+                    title={t('Play or pause', 'Reproducir o pausar')}
                     type="button"
                   />
                 </div>
@@ -1102,7 +1130,7 @@ export function initSceneVisualizers(opts: {
                 <img class="sv-mini-art" src={s().imageSrc} alt="" />
               </Show>
               <div class="sv-mini-meta">
-                <div class="sv-mini-title">{s().title || 'Sin reproducción'}</div>
+                <div class="sv-mini-title">{s().title || t('No playback', 'Sin reproducción')}</div>
                 <div class="sv-mini-artist">{s().artist || 'Acustika'}</div>
               </div>
               <div class="sv-mini-btns">

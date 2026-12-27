@@ -3,6 +3,7 @@ import { render } from 'solid-js/web';
 import { APP_AUTHOR, APP_REPO_URL, APP_VERSION } from '../config/defaults';
 import { isGoogleSignedIn, openGoogleAccountLogin } from '../core/playerBridge';
 import { tauriInvoke } from '../core/tauriIpc';
+import { type AppLanguage, t } from '../i18n';
 import type { AcustikaConfig, StageMaterial } from '../types';
 import {
   type AudioOutputOption,
@@ -17,7 +18,7 @@ export const [settingsOpen, setSettingsOpen] = createSignal(false);
 type SettingsTab = 'general' | 'appearance' | 'audio' | 'plugins';
 
 interface ToggleSettingItem {
-  label: string;
+  label: () => string;
   get: (c: AcustikaConfig) => boolean;
   set: (c: AcustikaConfig, checked: boolean) => void;
   onChanged?: (checked: boolean) => void;
@@ -69,14 +70,14 @@ export function initSettingsModal(
 
   const generalToggles: readonly ToggleSettingItem[] = [
     {
-      label: 'Reanudar la última canción al iniciar la aplicación',
+      label: () => t('Resume last played song on launch', 'Reanudar la última canción al iniciar la aplicación'),
       get: (c) => c.resumeOnStart,
       set: (c, v) => {
         c.resumeOnStart = v;
       },
     },
     {
-      label: 'Siempre al frente (sobre otras ventanas)',
+      label: () => t('Always on top (keep above other windows)', 'Siempre al frente (sobre otras ventanas)'),
       get: (c) => c.alwaysOnTop,
       set: (c, v) => {
         c.alwaysOnTop = v;
@@ -84,14 +85,14 @@ export function initSettingsModal(
       onChanged: (v) => void tauriInvoke('set_always_on_top', { enabled: v }).catch(() => {}),
     },
     {
-      label: 'Mostrar barra de menú superior (Complementos / Opciones / Ver)',
+      label: () => t('Show top menu bar (Plugins / Options / View)', 'Mostrar barra de menú superior (Complementos / Opciones / Ver)'),
       get: (c) => c.showTopMenuBar,
       set: (c, v) => {
         c.showTopMenuBar = v;
       },
     },
     {
-      label: 'Iniciar automáticamente al iniciar sesión en Windows',
+      label: () => t('Launch automatically on Windows startup', 'Iniciar automáticamente al iniciar sesión en Windows'),
       get: (c) => c.launchOnStartup,
       set: (c, v) => {
         c.launchOnStartup = v;
@@ -99,7 +100,7 @@ export function initSettingsModal(
       onChanged: (v) => void tauriInvoke('set_launch_on_startup', { enabled: v }).catch(() => {}),
     },
     {
-      label: 'Minimizar a la bandeja del sistema al cerrar',
+      label: () => t('Minimize to system tray on close', 'Minimizar a la bandeja del sistema al cerrar'),
       get: (c) => c.tray,
       set: (c, v) => {
         c.tray = v;
@@ -109,56 +110,56 @@ export function initSettingsModal(
 
   const appearanceToggles: readonly ToggleSettingItem[] = [
     {
-      label: 'Visualizaciones reactivas al audio (graves y beat en tiempo real)',
+      label: () => t('Audio-reactive visualizers (live bass & beat sync)', 'Visualizaciones reactivas al audio (graves y beat en tiempo real)'),
       get: (c) => c.visualizers.audioReactive,
       set: (c, v) => {
         c.visualizers.audioReactive = v;
       },
     },
     {
-      label: 'Vista Liquid Stage automática en reproductor principal',
+      label: () => t('Auto Liquid Stage in expanded player', 'Vista Liquid Stage automática en reproductor principal'),
       get: (c) => c.stageVisuals.enabled,
       set: (c, v) => {
         c.stageVisuals.enabled = v;
       },
     },
     {
-      label: 'Abrir Liquid Stage directamente al iniciar',
+      label: () => t('Open Liquid Stage on startup', 'Abrir Liquid Stage directamente al iniciar'),
       get: (c) => c.stageVisuals.startOnLaunch,
       set: (c, v) => {
         c.stageVisuals.startOnLaunch = v;
       },
     },
     {
-      label: 'Tema de color según la portada del álbum',
+      label: () => t('Adaptive accent theme from album art', 'Tema de color según la portada del álbum'),
       get: (c) => c.albumColorTheme.enabled,
       set: (c, v) => {
         c.albumColorTheme.enabled = v;
       },
     },
     {
-      label: 'Modo Ambiente (resplandor detrás de la portada)',
+      label: () => t('Ambient Mode (glow behind album art)', 'Modo Ambiente (resplandor detrás de la portada)'),
       get: (c) => c.ambientMode.enabled,
       set: (c, v) => {
         c.ambientMode.enabled = v;
       },
     },
     {
-      label: 'Barra de navegación difuminada (Blur)',
+      label: () => t('Blurred navigation bar', 'Barra de navegación difuminada (Blur)'),
       get: (c) => c.blurNavBar,
       set: (c, v) => {
         c.blurNavBar = v;
       },
     },
     {
-      label: 'Reproductor transparente',
+      label: () => t('Translucent frosted player', 'Reproductor transparente'),
       get: (c) => c.transparentPlayer.enabled,
       set: (c, v) => {
         c.transparentPlayer.enabled = v;
       },
     },
     {
-      label: 'Mini reloj en la barra superior de YouTube Music',
+      label: () => t('Mini clock in top navigation bar', 'Mini reloj en la barra superior de YouTube Music'),
       get: (c) => c.showClock,
       set: (c, v) => {
         c.showClock = v;
@@ -168,49 +169,49 @@ export function initSettingsModal(
 
   const pluginToggles: readonly ToggleSettingItem[] = [
     {
-      label: 'Bloqueador de anuncios integrado (No rastrear)',
+      label: () => t('Built-in adblocker & tracker shield', 'Bloqueador de anuncios integrado (No rastrear)'),
       get: (c) => c.adblocker,
       set: (c, v) => {
         c.adblocker = v;
       },
     },
     {
-      label: 'Selector Canción / Video',
+      label: () => t('Song / Video switcher pill', 'Selector Canción / Video'),
       get: (c) => c.videoToggle.enabled,
       set: (c, v) => {
         c.videoToggle.enabled = v;
       },
     },
     {
-      label: 'Ajustador de calidad de vídeo',
+      label: () => t('Video quality selector', 'Ajustador de calidad de vídeo'),
       get: (c) => c.qualityChanger,
       set: (c, v) => {
         c.qualityChanger = v;
       },
     },
     {
-      label: 'Romanización automática en letras',
+      label: () => t('Automatic lyrics romanization', 'Romanización automática en letras'),
       get: (c) => c.syncedLyrics.romanization,
       set: (c, v) => {
         c.syncedLyrics.romanization = v;
       },
     },
     {
-      label: 'Saltar canciones marcadas como No me gusta',
+      label: () => t('Skip disliked songs automatically', 'Saltar canciones marcadas como No me gusta'),
       get: (c) => c.skipDisliked,
       set: (c, v) => {
         c.skipDisliked = v;
       },
     },
     {
-      label: 'Desactivar reproducción automática al terminar cola',
+      label: () => t('Disable autoplay when queue ends', 'Desactivar reproducción automática al terminar cola'),
       get: (c) => c.disableAutoplay,
       set: (c, v) => {
         c.disableAutoplay = v;
       },
     },
     {
-      label: 'Notificaciones del sistema al cambiar canción',
+      label: () => t('Desktop notifications on track change', 'Notificaciones del sistema al cambiar canción'),
       get: (c) => c.notifications,
       set: (c, v) => {
         c.notifications = v;
@@ -225,7 +226,7 @@ export function initSettingsModal(
     <For each={items}>
       {(item) => (
         <label class="sm-toggle-row">
-          <span>{item.label}</span>
+          <span>{item.label()}</span>
           <input
             checked={item.get(getConfig())}
             onChange={(e) => {
@@ -249,12 +250,15 @@ export function initSettingsModal(
             if (e.target === e.currentTarget) toggle(false);
           }}
         >
-          <div class="sm-card" role="dialog" aria-label="Configuración Acustika">
+          <div class="sm-card" role="dialog" aria-label={t('Acustika Settings', 'Configuración Acustika')}>
             <div class="sm-header">
               <div>
-                <h2 class="sm-title">Configuración · Acustika</h2>
+                <h2 class="sm-title">{t('Settings · Acustika', 'Configuración · Acustika')}</h2>
                 <p class="sm-sub">
-                  Ajustes locales guardados en Rust (general, diseño Stage, audio FX y complementos)
+                  {t(
+                    'Local settings saved in Rust (general, Stage visuals, audio FX, and plugins)',
+                    'Ajustes locales guardados en Rust (general, diseño Stage, audio FX y complementos)',
+                  )}
                 </p>
               </div>
               <button class="sm-close" on:click={() => toggle(false)} type="button">
@@ -266,11 +270,11 @@ export function initSettingsModal(
               <For
                 each={
                   [
-                    ['general', 'General'],
-                    ['appearance', 'Apariencia'],
-                    ['audio', 'Audio y FX'],
-                    ['plugins', 'Complementos'],
-                  ] as Array<[SettingsTab, string]>
+                    ['general', () => t('General', 'General')],
+                    ['appearance', () => t('Appearance', 'Apariencia')],
+                    ['audio', () => t('Audio & FX', 'Audio y FX')],
+                    ['plugins', () => t('Plugins', 'Complementos')],
+                  ] as Array<[SettingsTab, () => string]>
                 }
               >
                 {([id, label]) => (
@@ -280,7 +284,7 @@ export function initSettingsModal(
                     on:click={() => setActiveTab(id)}
                     type="button"
                   >
-                    {label}
+                    {label()}
                   </button>
                 )}
               </For>
@@ -290,11 +294,16 @@ export function initSettingsModal(
               <div class="sm-settings-grid">
                 <div class="sm-account-row">
                   <div>
-                    <div class="sm-account-title">Cuenta de Google (YouTube Music)</div>
+                    <div class="sm-account-title">
+                      {t('Google Account (YouTube Music)', 'Cuenta de Google (YouTube Music)')}
+                    </div>
                     <div class="sm-account-sub">
                       {isGoogleSignedIn()
-                        ? '✓ Sesión iniciada en esta PC'
-                        : 'Inicia sesión una vez para cargar tus playlists y favoritos'}
+                        ? t('✓ Signed in on this PC', '✓ Sesión iniciada en esta PC')
+                        : t(
+                            'Sign in once to access your playlists and liked songs',
+                            'Inicia sesión una vez para cargar tus playlists y favoritos',
+                          )}
                     </div>
                   </div>
                   <button
@@ -305,12 +314,32 @@ export function initSettingsModal(
                     }}
                     type="button"
                   >
-                    {isGoogleSignedIn() ? 'Cambiar cuenta' : 'Iniciar sesión'}
+                    {isGoogleSignedIn()
+                      ? t('Switch account', 'Cambiar cuenta')
+                      : t('Sign in', 'Iniciar sesión')}
                   </button>
                 </div>
 
                 <label class="sm-toggle-row">
-                  <span>Página de inicio al abrir Acustika</span>
+                  <span>{t('Language / Idioma', 'Idioma / Language')}</span>
+                  <select
+                    class="sm-select sm-select-compact"
+                    onChange={(e) => {
+                      const nextLang = e.currentTarget.value as AppLanguage;
+                      updateConfig((c) => {
+                        c.language = nextLang;
+                      });
+                      void refreshDevices(false);
+                    }}
+                    value={getConfig().language === 'es' ? 'es' : 'en'}
+                  >
+                    <option value="en">English</option>
+                    <option value="es">Español</option>
+                  </select>
+                </label>
+
+                <label class="sm-toggle-row">
+                  <span>{t('Start page on launch', 'Página de inicio al abrir Acustika')}</span>
                   <select
                     class="sm-select sm-select-compact"
                     onChange={(e) =>
@@ -320,16 +349,21 @@ export function initSettingsModal(
                     }
                     value={getConfig().startPage}
                   >
-                    <option value="default">Inicio</option>
-                    <option value="explore">Explorar</option>
-                    <option value="library">Biblioteca</option>
-                    <option value="liked">Tus Me gusta</option>
-                    <option value="last">Última página visitada</option>
+                    <option value="default">{t('Home', 'Inicio')}</option>
+                    <option value="explore">{t('Explore', 'Explorar')}</option>
+                    <option value="library">{t('Library', 'Biblioteca')}</option>
+                    <option value="liked">{t('Liked Music', 'Tus Me gusta')}</option>
+                    <option value="last">{t('Last visited page', 'Última página visitada')}</option>
                   </select>
                 </label>
 
                 <div class="sm-toggle-row">
-                  <span>Zoom de interfaz ({Math.round(getConfig().zoomFactor * 100)}%)</span>
+                  <span>
+                    {t(
+                      `Interface zoom (${Math.round(getConfig().zoomFactor * 100)}%)`,
+                      `Zoom de interfaz (${Math.round(getConfig().zoomFactor * 100)}%)`,
+                    )}
+                  </span>
                   <div class="sm-range-row">
                     <input
                       max="1.5"
@@ -368,9 +402,17 @@ export function initSettingsModal(
               <div class="sm-settings-grid">
                 <div class="sm-account-row">
                   <div>
-                    <div class="sm-account-title">Apariencias y Visualizaciones (Shift+V / Ctrl+K)</div>
+                    <div class="sm-account-title">
+                      {t(
+                        'Appearances & Visualizers (Shift+V / Ctrl+K)',
+                        'Apariencias y Visualizaciones (Shift+V / Ctrl+K)',
+                      )}
+                    </div>
                     <div class="sm-account-sub">
-                      Inmersivo, Liquid Stage, Depth 3D Aurora, Modo Libro, iPod Retro y Sunset Sky
+                      {t(
+                        'Immersive, Liquid Stage, Depth 3D Aurora, Paper Match-Cut, iPod Retro, iPhone LockScreen & World Stage',
+                        'Inmersivo, Liquid Stage, Depth 3D Aurora, Modo Libro, iPod Retro, iPhone LockScreen y Sunset Sky',
+                      )}
                     </div>
                   </div>
                   <button
@@ -381,12 +423,12 @@ export function initSettingsModal(
                     }}
                     type="button"
                   >
-                    Elegir vista
+                    {t('Choose view', 'Elegir vista')}
                   </button>
                 </div>
 
                 <label class="sm-toggle-row">
-                  <span>Estilo visual en ventana principal</span>
+                  <span>{t('Main window visual style', 'Estilo visual en ventana principal')}</span>
                   <select
                     class="sm-select sm-select-compact"
                     onChange={(e) =>
@@ -396,15 +438,20 @@ export function initSettingsModal(
                     }
                     value={getConfig().mainStyle}
                   >
-                    <option value="liquid-glass">Liquid Glass (Predeterminado)</option>
-                    <option value="crystal-transparent">Cristal Transparente (Dock flotante)</option>
-                    <option value="frosted-aurora">Aurora Neón</option>
-                    <option value="classic">Clásico / Nativo</option>
+                    <option value="liquid-glass">{t('Liquid Glass (Default)', 'Liquid Glass (Predeterminado)')}</option>
+                    <option value="crystal-transparent">{t('Crystal Transparent (Floating dock)', 'Cristal Transparente (Dock flotante)')}</option>
+                    <option value="frosted-aurora">{t('Neon Aurora', 'Aurora Neón')}</option>
+                    <option value="classic">{t('Classic / Native', 'Clásico / Nativo')}</option>
                   </select>
                 </label>
 
                 <div class="sm-toggle-row">
-                  <span>Transparencia de vidrio y barras ({Math.round(getConfig().transparentPlayer.opacity * 100)}%)</span>
+                  <span>
+                    {t(
+                      `Glass & bar transparency (${Math.round(getConfig().transparentPlayer.opacity * 100)}%)`,
+                      `Transparencia de vidrio y barras (${Math.round(getConfig().transparentPlayer.opacity * 100)}%)`,
+                    )}
+                  </span>
                   <div class="sm-range-row">
                     <input
                       max="0.92"
@@ -423,7 +470,7 @@ export function initSettingsModal(
                 </div>
 
                 <label class="sm-toggle-row">
-                  <span>Material visual en Stage</span>
+                  <span>{t('Stage visual material', 'Material visual en Stage')}</span>
                   <select
                     class="sm-select sm-select-compact"
                     onChange={(e) =>
@@ -434,13 +481,13 @@ export function initSettingsModal(
                     value={getConfig().stageVisuals.material}
                   >
                     <option value="liquid-glass">Liquid Glass</option>
-                    <option value="water">Water (Ondas)</option>
-                    <option value="fluid">Fluido (Aurora)</option>
+                    <option value="water">{t('Water (Ripples)', 'Water (Ondas)')}</option>
+                    <option value="fluid">{t('Fluid (Aurora)', 'Fluido (Aurora)')}</option>
                   </select>
                 </label>
 
                 <label class="sm-toggle-row">
-                  <span>Ocultar botones Me gusta en barra</span>
+                  <span>{t('Like buttons in player bar', 'Ocultar botones Me gusta en barra')}</span>
                   <select
                     class="sm-select sm-select-compact"
                     onChange={(e) =>
@@ -450,9 +497,9 @@ export function initSettingsModal(
                     }
                     value={getConfig().likeButtons}
                   >
-                    <option value="hide">Ocultos</option>
-                    <option value="default">Normal</option>
-                    <option value="force">Forzar visibles</option>
+                    <option value="hide">{t('Hidden', 'Ocultos')}</option>
+                    <option value="default">{t('Default', 'Normal')}</option>
+                    <option value="force">{t('Force visible', 'Forzar visibles')}</option>
                   </select>
                 </label>
 
@@ -474,7 +521,7 @@ export function initSettingsModal(
                         }
                         type="checkbox"
                       />
-                      <span>Ecualizador de 5 bandas</span>
+                      <span>{t('5-band Equalizer', 'Ecualizador de 5 bandas')}</span>
                     </label>
                     <select
                       class="sm-select sm-select-compact"
@@ -491,7 +538,7 @@ export function initSettingsModal(
                       <For each={Object.entries(EQ_PRESETS)}>
                         {([k, p]) => <option value={k}>{p.label}</option>}
                       </For>
-                      <option value="custom">Personalizado</option>
+                      <option value="custom">{t('Custom', 'Personalizado')}</option>
                     </select>
                   </div>
 
@@ -525,7 +572,7 @@ export function initSettingsModal(
                 </div>
 
                 <label class="sm-toggle-row">
-                  <span>Compresor dinámico de audio (nivela volumen)</span>
+                  <span>{t('Dynamic audio compressor (levels volume)', 'Compresor dinámico de audio (nivela volumen)')}</span>
                   <input
                     checked={getConfig().audioCompressor}
                     onChange={(e) =>
@@ -548,7 +595,12 @@ export function initSettingsModal(
                       }
                       type="checkbox"
                     />
-                    <span>Crossfade suave ({getConfig().crossfade.durationSec.toFixed(1)}s)</span>
+                    <span>
+                      {t(
+                        `Smooth crossfade (${getConfig().crossfade.durationSec.toFixed(1)}s)`,
+                        `Crossfade suave (${getConfig().crossfade.durationSec.toFixed(1)}s)`,
+                      )}
+                    </span>
                   </label>
                   <div class="sm-range-row">
                     <input
@@ -567,7 +619,7 @@ export function initSettingsModal(
                 </div>
 
                 <label class="sm-toggle-row">
-                  <span>Saltar silencios prolongados</span>
+                  <span>{t('Skip long silences', 'Saltar silencios prolongados')}</span>
                   <input
                     checked={getConfig().skipSilences}
                     onChange={(e) =>
@@ -581,7 +633,7 @@ export function initSettingsModal(
 
                 <div class="sm-account-row">
                   <div style="min-width:0;flex:1">
-                    <div class="sm-account-title">Dispositivo de salida de audio</div>
+                    <div class="sm-account-title">{t('Audio output device', 'Dispositivo de salida de audio')}</div>
                     <select
                       class="sm-select"
                       style="margin-top:6px"
@@ -592,7 +644,7 @@ export function initSettingsModal(
                       }
                       value={getConfig().audioOutputDevice}
                     >
-                      <option value="">Predeterminado del sistema</option>
+                      <option value="">{t('System Default', 'Predeterminado del sistema')}</option>
                       <For each={outputDevices()}>
                         {(d) => <option value={d.deviceId}>{d.label}</option>}
                       </For>
@@ -603,7 +655,7 @@ export function initSettingsModal(
                     on:click={() => void refreshDevices(true)}
                     type="button"
                   >
-                    Detectar salidas
+                    {t('Detect outputs', 'Detectar salidas')}
                   </button>
                 </div>
               </div>
@@ -615,21 +667,21 @@ export function initSettingsModal(
 
                 <div class="sm-account-row">
                   <div>
-                    <div class="sm-account-title">Ventana flotante (Picture-in-Picture)</div>
-                    <div class="sm-account-sub">Muestra el reproductor encima de tus demás apps</div>
+                    <div class="sm-account-title">{t('Floating window (Picture-in-Picture)', 'Ventana flotante (Picture-in-Picture)')}</div>
+                    <div class="sm-account-sub">{t('Keep the player floating above other apps', 'Muestra el reproductor encima de tus demás apps')}</div>
                   </div>
                   <button
                     class="sm-btn-ghost"
                     on:click={() => void togglePictureInPicture()}
                     type="button"
                   >
-                    Alternar PiP
+                    {t('Toggle PiP', 'Alternar PiP')}
                   </button>
                 </div>
 
                 <div class="sm-discord-card">
                   <label class="sm-discord-header">
-                    <span>Discord Rich Presence (App ID propio)</span>
+                    <span>{t('Discord Rich Presence (custom App ID)', 'Discord Rich Presence (App ID propio)')}</span>
                     <input
                       checked={getConfig().discord.enabled}
                       onChange={(e) =>
@@ -647,7 +699,10 @@ export function initSettingsModal(
                         c.discord.clientId = e.currentTarget.value.trim();
                       })
                     }
-                    placeholder="Application ID de Discord Developer Portal (opcional)"
+                    placeholder={t(
+                      'Discord Developer Portal Application ID (optional)',
+                      'Application ID de Discord Developer Portal (opcional)',
+                    )}
                     type="text"
                     value={getConfig().discord.clientId}
                   />
@@ -657,7 +712,7 @@ export function initSettingsModal(
 
             <div class="sm-about-card">
               <span class="sm-about-meta">
-                <strong>Acustika v{APP_VERSION}</strong> · Creado por {APP_AUTHOR} · MIT
+                <strong>Acustika v{APP_VERSION}</strong> · {t('Created by', 'Creado por')} {APP_AUTHOR} · MIT
               </span>
               <a
                 class="sm-about-link"

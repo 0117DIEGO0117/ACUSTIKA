@@ -3,6 +3,7 @@ import { render } from 'solid-js/web';
 import { APP_AUTHOR, APP_REPO_URL, APP_VERSION } from '../config/defaults';
 import { isGoogleSignedIn, openGoogleAccountLogin } from '../core/playerBridge';
 import { tauriInvoke } from '../core/tauriIpc';
+import { t } from '../i18n';
 import type { AcustikaConfig, VisualModeId } from '../types';
 import { requestTrackNotificationPermission, togglePictureInPicture } from './playbackHelpers';
 import topMenuCss from './topMenuBar.css?inline';
@@ -25,12 +26,19 @@ const START_PAGE_ORDER: AcustikaConfig['startPage'][] = [
   'last',
 ];
 
-const START_PAGE_LABELS: Record<AcustikaConfig['startPage'], string> = {
-  default: 'Inicio',
-  explore: 'Explorar',
-  library: 'Biblioteca',
-  liked: 'Me gusta',
-  last: 'Última página',
+const getStartPageLabel = (page: AcustikaConfig['startPage']): string => {
+  switch (page) {
+    case 'explore':
+      return t('Explore', 'Explorar');
+    case 'library':
+      return t('Library', 'Biblioteca');
+    case 'liked':
+      return t('Liked Music', 'Me gusta');
+    case 'last':
+      return t('Last visited', 'Última página');
+    default:
+      return t('Home', 'Inicio');
+  }
 };
 
 const MAIN_STYLE_ORDER: AcustikaConfig['mainStyle'][] = [
@@ -40,11 +48,17 @@ const MAIN_STYLE_ORDER: AcustikaConfig['mainStyle'][] = [
   'classic',
 ];
 
-const MAIN_STYLE_LABELS: Record<AcustikaConfig['mainStyle'], string> = {
-  'liquid-glass': 'Liquid Glass',
-  'crystal-transparent': 'Cristal Transparente',
-  'frosted-aurora': 'Aurora Neón',
-  classic: 'Clásico',
+const getMainStyleLabel = (style: AcustikaConfig['mainStyle']): string => {
+  switch (style) {
+    case 'crystal-transparent':
+      return t('Crystal Transparent', 'Cristal Transparente');
+    case 'frosted-aurora':
+      return t('Neon Aurora', 'Aurora Neón');
+    case 'classic':
+      return t('Classic', 'Clásico');
+    default:
+      return 'Liquid Glass';
+  }
 };
 
 export function initTopMenuBar(
@@ -112,18 +126,18 @@ export function initTopMenuBar(
   const menus: Record<Exclude<MenuKey, null>, () => MenuItemDef[]> = {
     plugins: () => [
       {
-        label: 'Menú de Apariencias y Comandos',
+        label: t('Appearances & Commands Menu', 'Menú de Apariencias y Comandos'),
         hint: () => 'Shift+V',
         onClick: actions.openVisualMenu,
       },
       { sep: true },
       {
-        label: 'Vista Liquid Stage',
+        label: t('Liquid Stage View', 'Vista Liquid Stage'),
         hint: () => 'Shift+L',
         onClick: () => actions.switchMode('stage'),
       },
       {
-        label: 'Modo Inmersivo (Vinilo y Letra)',
+        label: t('Immersive Mode (Vinyl & Lyrics)', 'Modo Inmersivo (Vinilo y Letra)'),
         hint: () => 'Shift+F',
         onClick: () => actions.switchMode('immersive'),
       },
@@ -133,7 +147,7 @@ export function initTopMenuBar(
         onClick: () => actions.switchMode('aurora3d'),
       },
       {
-        label: 'Papel Match-Cut / Libro',
+        label: t('Paper Match-Cut / Book', 'Papel Match-Cut / Libro'),
         hint: () => 'Alt+4',
         onClick: () => actions.switchMode('book'),
       },
@@ -143,59 +157,59 @@ export function initTopMenuBar(
         onClick: () => actions.switchMode('ipod'),
       },
       {
-        label: 'Escenarios Vivos (Atardecer / Noche / Ciudad)',
+        label: t('Living Worlds (Sunset / Night / City)', 'Escenarios Vivos (Atardecer / Noche / Ciudad)'),
         hint: () => 'Alt+6',
         onClick: () => actions.switchMode('sunset'),
       },
       {
-        label: 'Audio y Ecualizador (5 bandas)',
+        label: t('Audio & Equalizer (5-band)', 'Audio y Ecualizador (5 bandas)'),
         hint: () => 'Alt+E',
         onClick: () => window.__acustikaOpenAudioEq?.(),
       },
       {
-        label: 'Visualizaciones reactivas al audio',
+        label: t('Audio-reactive visualizers', 'Visualizaciones reactivas al audio'),
         checked: (c) => c.visualizers.audioReactive,
         onClick: () =>
           updateConfig((c) => (c.visualizers.audioReactive = !c.visualizers.audioReactive)),
       },
       { sep: true },
       {
-        label: 'Control Remoto Móvil (QR)',
+        label: t('Mobile Remote Control (QR)', 'Control Remoto Móvil (QR)'),
         onClick: actions.openMobileQr,
       },
       { sep: true },
       {
-        label: 'Ecualizador (5 bandas)',
+        label: t('Equalizer (5-band)', 'Ecualizador (5 bandas)'),
         checked: (c) => c.equalizer.enabled,
         onClick: () => updateConfig((c) => (c.equalizer.enabled = !c.equalizer.enabled)),
       },
       {
-        label: 'Compresor de audio',
+        label: t('Audio compressor', 'Compresor de audio'),
         checked: (c) => c.audioCompressor,
         onClick: () => updateConfig((c) => (c.audioCompressor = !c.audioCompressor)),
       },
       {
-        label: 'Crossfade entre canciones',
+        label: t('Crossfade between tracks', 'Crossfade entre canciones'),
         checked: (c) => c.crossfade.enabled,
         onClick: () => updateConfig((c) => (c.crossfade.enabled = !c.crossfade.enabled)),
       },
       {
-        label: 'Saltar silencios',
+        label: t('Skip silences', 'Saltar silencios'),
         checked: (c) => c.skipSilences,
         onClick: () => updateConfig((c) => (c.skipSilences = !c.skipSilences)),
       },
       {
-        label: 'Saltar canciones que no me gustan',
+        label: t('Skip disliked songs', 'Saltar canciones que no me gustan'),
         checked: (c) => c.skipDisliked,
         onClick: () => updateConfig((c) => (c.skipDisliked = !c.skipDisliked)),
       },
       {
-        label: 'Desactivar reproducción automática',
+        label: t('Disable autoplay', 'Desactivar reproducción automática'),
         checked: (c) => c.disableAutoplay,
         onClick: () => updateConfig((c) => (c.disableAutoplay = !c.disableAutoplay)),
       },
       {
-        label: 'Notificaciones de canción',
+        label: t('Track notifications', 'Notificaciones de canción'),
         checked: (c) => c.notifications,
         onClick: () => {
           const next = !getConfig().notifications;
@@ -208,44 +222,44 @@ export function initTopMenuBar(
         onClick: () => void togglePictureInPicture(),
       },
       {
-        label: 'Reloj en barra superior',
+        label: t('Clock in top navigation bar', 'Reloj en barra superior'),
         checked: (c) => c.showClock,
         onClick: () => updateConfig((c) => (c.showClock = !c.showClock)),
       },
       { sep: true },
       {
-        label: 'Bloqueador de anuncios (No rastrear)',
+        label: t('Adblocker (Do not track)', 'Bloqueador de anuncios (No rastrear)'),
         checked: (c) => c.adblocker,
         onClick: () => updateConfig((c) => (c.adblocker = !c.adblocker)),
       },
       {
-        label: 'Ajustador de calidad de vídeo',
+        label: t('Video quality adjuster', 'Ajustador de calidad de vídeo'),
         checked: (c) => c.qualityChanger,
         onClick: () => updateConfig((c) => (c.qualityChanger = !c.qualityChanger)),
       },
       {
-        label: 'Alternador de vídeo (Canción / Video)',
+        label: t('Video toggle (Song / Video)', 'Alternador de vídeo (Canción / Video)'),
         checked: (c) => c.videoToggle.enabled,
         onClick: () => updateConfig((c) => (c.videoToggle.enabled = !c.videoToggle.enabled)),
       },
       {
-        label: 'Tema de color según álbum',
+        label: t('Album color theme', 'Tema de color según álbum'),
         checked: (c) => c.albumColorTheme.enabled,
         onClick: () =>
           updateConfig((c) => (c.albumColorTheme.enabled = !c.albumColorTheme.enabled)),
       },
       {
-        label: 'Desenfocar barra de navegación',
+        label: t('Blur navigation bar', 'Desenfocar barra de navegación'),
         checked: (c) => c.blurNavBar,
         onClick: () => updateConfig((c) => (c.blurNavBar = !c.blurNavBar)),
       },
       {
-        label: 'Modo ambiente',
+        label: t('Ambient mode', 'Modo ambiente'),
         checked: (c) => c.ambientMode.enabled,
         onClick: () => updateConfig((c) => (c.ambientMode.enabled = !c.ambientMode.enabled)),
       },
       {
-        label: 'Reproductor transparente',
+        label: t('Transparent player', 'Reproductor transparente'),
         checked: (c) => c.transparentPlayer.enabled,
         onClick: () =>
           updateConfig((c) => (c.transparentPlayer.enabled = !c.transparentPlayer.enabled)),
@@ -256,7 +270,7 @@ export function initTopMenuBar(
         onClick: () => updateConfig((c) => (c.discord.enabled = !c.discord.enabled)),
       },
       {
-        label: 'Amuse API local (:9863)',
+        label: t('Local Amuse API (:9863)', 'Amuse API local (:9863)'),
         checked: (c) => c.amuseEnabled,
         onClick: () => updateConfig((c) => (c.amuseEnabled = !c.amuseEnabled)),
       },
@@ -264,13 +278,21 @@ export function initTopMenuBar(
 
     options: () => [
       {
-        label: 'Reanudar última canción al iniciar',
+        label: t('Language / Idioma', 'Idioma / Language'),
+        hint: (c) => (c.language === 'es' ? 'Español' : 'English'),
+        onClick: () =>
+          updateConfig((c) => {
+            c.language = c.language === 'es' ? 'en' : 'es';
+          }),
+      },
+      {
+        label: t('Resume last song on startup', 'Reanudar última canción al iniciar'),
         checked: (c) => c.resumeOnStart,
         onClick: () => updateConfig((c) => (c.resumeOnStart = !c.resumeOnStart)),
       },
       {
-        label: 'Página de inicio',
-        hint: (c) => START_PAGE_LABELS[c.startPage],
+        label: t('Start page', 'Página de inicio'),
+        hint: (c) => getStartPageLabel(c.startPage),
         onClick: () =>
           updateConfig((c) => {
             const idx = (START_PAGE_ORDER.indexOf(c.startPage) + 1) % START_PAGE_ORDER.length;
@@ -278,8 +300,8 @@ export function initTopMenuBar(
           }),
       },
       {
-        label: 'Estilo de ventana principal',
-        hint: (c) => MAIN_STYLE_LABELS[c.mainStyle || 'liquid-glass'],
+        label: t('Main window style', 'Estilo de ventana principal'),
+        hint: (c) => getMainStyleLabel(c.mainStyle || 'liquid-glass'),
         onClick: () =>
           updateConfig((c) => {
             const idx = (MAIN_STYLE_ORDER.indexOf(c.mainStyle || 'liquid-glass') + 1) % MAIN_STYLE_ORDER.length;
@@ -287,14 +309,14 @@ export function initTopMenuBar(
           }),
       },
       {
-        label: 'Liquid Stage automático en reproductor',
+        label: t('Auto Liquid Stage in player', 'Liquid Stage automático en reproductor'),
         checked: (c) => c.stageVisuals.enabled,
         onClick: () =>
           updateConfig((c) => (c.stageVisuals.enabled = !c.stageVisuals.enabled)),
       },
       { sep: true },
       {
-        label: 'Siempre al frente',
+        label: t('Always on top', 'Siempre al frente'),
         checked: (c) => c.alwaysOnTop,
         onClick: () => {
           const next = !getConfig().alwaysOnTop;
@@ -303,12 +325,12 @@ export function initTopMenuBar(
         },
       },
       {
-        label: 'Ocultar menú',
+        label: t('Hide menu bar', 'Ocultar menú'),
         checked: (c) => !c.showTopMenuBar,
         onClick: () => updateConfig((c) => (c.showTopMenuBar = !c.showTopMenuBar)),
       },
       {
-        label: 'Iniciar al iniciar sesión (Windows)',
+        label: t('Launch on Windows startup', 'Iniciar al iniciar sesión (Windows)'),
         checked: (c) => c.launchOnStartup,
         onClick: () => {
           const next = !getConfig().launchOnStartup;
@@ -317,71 +339,73 @@ export function initTopMenuBar(
         },
       },
       {
-        label: 'Minimizar a bandeja al cerrar',
+        label: t('Minimize to tray on close', 'Minimizar a bandeja al cerrar'),
         checked: (c) => c.tray,
         onClick: () => updateConfig((c) => (c.tray = !c.tray)),
       },
       { sep: true },
       {
-        label: 'Configuración completa · Acustika',
+        label: t('All Settings · Acustika', 'Configuración completa · Acustika'),
         onClick: actions.openSettings,
       },
     ],
 
     view: () => [
-      { label: 'Recargar', hint: () => 'Ctrl+R', onClick: () => location.reload() },
+      { label: t('Reload', 'Recargar'), hint: () => 'Ctrl+R', onClick: () => location.reload() },
       {
-        label: 'Forzar la recarga',
+        label: t('Force reload', 'Forzar la recarga'),
         onClick: () => {
           window.location.href = window.location.href;
         },
       },
       { sep: true },
       {
-        label: 'Acercar',
+        label: t('Zoom in', 'Acercar'),
         hint: () => 'Ctrl++',
         onClick: () => applyZoom(getConfig().zoomFactor + 0.1),
       },
       {
-        label: 'Alejar',
+        label: t('Zoom out', 'Alejar'),
         hint: () => 'Ctrl+-',
         onClick: () => applyZoom(getConfig().zoomFactor - 0.1),
       },
       {
-        label: 'Tamaño actual',
+        label: t('Reset zoom', 'Tamaño actual'),
         hint: (c) => `${Math.round(c.zoomFactor * 100)}%`,
         onClick: () => applyZoom(1.0),
       },
       { sep: true },
       {
-        label: 'Alternar pantalla completa',
+        label: t('Toggle fullscreen', 'Alternar pantalla completa'),
         hint: () => 'F11',
         onClick: () => void toggleFullscreen(),
       },
     ],
 
     nav: () => [
-      { label: 'Atrás', onClick: () => history.back() },
-      { label: 'Adelante', onClick: () => history.forward() },
+      { label: t('Back', 'Atrás'), onClick: () => history.back() },
+      { label: t('Forward', 'Adelante'), onClick: () => history.forward() },
       {
-        label: 'Ir a Inicio (YouTube Music)',
+        label: t('Go to Home (YouTube Music)', 'Ir a Inicio (YouTube Music)'),
         onClick: () => {
           window.location.href = 'https://music.youtube.com/';
         },
       },
       { sep: true },
       {
-        label: isGoogleSignedIn() ? 'Cambiar cuenta de Google' : 'Iniciar sesión con Google',
+        label: isGoogleSignedIn()
+          ? t('Switch Google account', 'Cambiar cuenta de Google')
+          : t('Sign in with Google', 'Iniciar sesión con Google'),
         onClick: () => openGoogleAccountLogin(isGoogleSignedIn()),
       },
     ],
 
     about: () => [
       { label: `Acustika v${APP_VERSION}`, onClick: actions.openSettings },
-      { label: `Creado por ${APP_AUTHOR}`, onClick: actions.openSettings },
+      { label: `${t('Created by', 'Creado por')} ${APP_AUTHOR}`, onClick: actions.openSettings },
       { sep: true },
       {
-        label: 'Abrir repositorio en GitHub',
+        label: t('Open GitHub repository', 'Abrir repositorio en GitHub'),
         onClick: () => window.open(APP_REPO_URL, '_blank', 'noopener,noreferrer'),
       },
     ],
@@ -394,12 +418,12 @@ export function initTopMenuBar(
     document.body.appendChild(mount);
   }
 
-  const tabs: ReadonlyArray<{ key: Exclude<MenuKey, null>; label: string }> = [
-    { key: 'plugins', label: 'Complementos' },
-    { key: 'options', label: 'Opciones' },
-    { key: 'view', label: 'Ver' },
-    { key: 'nav', label: 'Navegación' },
-    { key: 'about', label: 'Acerca de' },
+  const tabs: ReadonlyArray<{ key: Exclude<MenuKey, null>; label: () => string }> = [
+    { key: 'plugins', label: () => t('Plugins', 'Complementos') },
+    { key: 'options', label: () => t('Options', 'Opciones') },
+    { key: 'view', label: () => t('View', 'Ver') },
+    { key: 'nav', label: () => t('Navigation', 'Navegación') },
+    { key: 'about', label: () => t('About', 'Acerca de') },
   ];
 
   render(
@@ -417,7 +441,7 @@ export function initTopMenuBar(
                 }}
                 type="button"
               >
-                {tab.label}
+                {tab.label()}
               </button>
 
               <Show when={activeMenu() === tab.key}>

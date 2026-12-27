@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -17,7 +17,7 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="/icon-192.png" />
-    <title>Acustika · Control Móvil</title>
+    <title>Acustika · Mobile Remote</title>
     <style>
       :root {
         --bg: #0a0b11;
@@ -716,8 +716,9 @@
           <span>Acustika</span>
         </div>
         <div class="top-actions">
+          <button id="langBtn" class="icon-chip" type="button">EN</button>
           <button id="installHelpBtn" class="icon-chip" type="button">
-            Instalar app
+            Install app
           </button>
           <button id="unpairBtn" class="icon-chip" type="button">PIN</button>
         </div>
@@ -727,7 +728,7 @@
         <section id="tab-player" class="page active">
           <div class="player-wrap">
             <div class="cover-box">
-              <img id="coverImg" alt="Portada" />
+              <img id="coverImg" alt="Album cover" />
               <svg
                 id="coverPlaceholder"
                 class="cover-placeholder"
@@ -744,9 +745,9 @@
             </div>
 
             <div class="track-info">
-              <div id="songTitle" class="song-title">Sin reproducción</div>
+              <div id="songTitle" class="song-title">No playback</div>
               <div id="songArtist" class="song-artist">
-                Elige música en Buscar o Biblioteca
+                Pick music in Search or Library
               </div>
             </div>
 
@@ -759,27 +760,27 @@
             </div>
 
             <div class="controls-main">
-              <button id="shuffleBtn" class="ctrl-btn" type="button" title="Aleatorio">
+              <button id="shuffleBtn" class="ctrl-btn" type="button" title="Shuffle">
                 <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
                 </svg>
               </button>
-              <button id="prevBtn" class="ctrl-btn" type="button" title="Anterior">
+              <button id="prevBtn" class="ctrl-btn" type="button" title="Previous">
                 <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
                 </svg>
               </button>
-              <button id="playBtn" class="play-btn" type="button" title="Reproducir o pausar">
+              <button id="playBtn" class="play-btn" type="button" title="Play or pause">
                 <svg id="playIcon" width="28" height="28" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M8 5v14l11-7z" />
                 </svg>
               </button>
-              <button id="nextBtn" class="ctrl-btn" type="button" title="Siguiente">
+              <button id="nextBtn" class="ctrl-btn" type="button" title="Next">
                 <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M16 6h2v12h-2zm-1.5 6L6 6v12z" />
                 </svg>
               </button>
-              <button id="repeatBtn" class="ctrl-btn" type="button" title="Repetir">
+              <button id="repeatBtn" class="ctrl-btn" type="button" title="Repeat">
                 <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path d="M17 1l4 4-4 4" />
                   <path d="M3 11V9a4 4 0 0 1 4-4h14" />
@@ -790,7 +791,7 @@
             </div>
 
             <div class="controls-sub">
-              <button id="dislikeBtn" class="ctrl-btn" type="button" title="No me gusta">
+              <button id="dislikeBtn" class="ctrl-btn" type="button" title="Dislike">
                 <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zM17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17" />
                 </svg>
@@ -807,7 +808,7 @@
                 <span id="volVal" class="vol-val">80%</span>
               </div>
 
-              <button id="likeBtn" class="ctrl-btn" type="button" title="Me gusta">
+              <button id="likeBtn" class="ctrl-btn" type="button" title="Like">
                 <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" />
                 </svg>
@@ -816,10 +817,10 @@
 
             <div class="quick-row">
               <button id="lyricsBtn" class="icon-chip" type="button">
-                Ver letra
+                View lyrics
               </button>
               <button id="immersiveBtn" class="icon-chip" type="button">
-                Modo Inmersivo PC
+                PC Immersive Mode
               </button>
             </div>
           </div>
@@ -831,14 +832,14 @@
               id="searchInput"
               class="search-input"
               type="search"
-              placeholder="Buscar canciones, artistas, álbumes..."
+              placeholder="Search songs, artists, albums..."
             />
-            <button class="search-btn" type="submit">Buscar</button>
+            <button id="searchSubmitBtn" class="search-btn" type="submit">Search</button>
           </form>
           <div id="searchChips" class="chips-row"></div>
           <div id="searchResults">
-            <div class="empty-hint">
-              Escribe algo para buscar música y reproducirla al instante en tu PC.
+            <div class="empty-hint" id="searchEmptyHint">
+              Type something to search music and play it instantly on your PC.
             </div>
           </div>
         </section>
@@ -846,10 +847,10 @@
         <section id="tab-home" class="page">
           <div class="chips-row">
             <button class="chip active" data-browse="FEmusic_home" type="button">
-              Inicio
+              Home
             </button>
             <button class="chip" data-browse="FEmusic_explore" type="button">
-              Explorar
+              Explore
             </button>
             <button
               class="chip"
@@ -863,10 +864,10 @@
               data-browse="FEmusic_liked_videos"
               type="button"
             >
-              Me gusta
+              Liked
             </button>
             <button class="chip" data-browse="FEmusic_library_landing" type="button">
-              Biblioteca
+              Library
             </button>
           </div>
           <div id="homeContent"></div>
@@ -881,13 +882,13 @@
               margin-bottom: 10px;
             "
           >
-            <span class="section-title" style="margin: 0">Cola de reproducción</span>
+            <span id="queueHeading" class="section-title" style="margin: 0">Up Next Queue</span>
             <div style="display: flex; gap: 8px">
               <button id="refreshQueueBtn" class="icon-chip" type="button">
-                Actualizar
+                Refresh
               </button>
               <button id="clearQueueBtn" class="icon-chip" type="button">
-                Limpiar
+                Clear
               </button>
             </div>
           </div>
@@ -899,7 +900,7 @@
         <div id="miniOpenPlayer" class="mini-left">
           <img id="miniThumb" alt="" />
           <div class="item-info">
-            <div id="miniTitle" class="item-title">Sin reproducción</div>
+            <div id="miniTitle" class="item-title">No playback</div>
             <div id="miniArtist" class="item-sub">Acustika PC</div>
           </div>
         </div>
@@ -917,25 +918,25 @@
 
       <nav class="bottom-nav">
         <button class="nav-btn active" data-tab="player" type="button">
-          <span>Reproductor</span>
+          <span>Player</span>
         </button>
         <button class="nav-btn" data-tab="search" type="button">
-          <span>Buscar</span>
+          <span>Search</span>
         </button>
         <button class="nav-btn" data-tab="home" type="button">
-          <span>Biblioteca</span>
+          <span>Library</span>
         </button>
         <button class="nav-btn" data-tab="queue" type="button">
-          <span>Cola</span>
+          <span>Queue</span>
         </button>
       </nav>
     </div>
 
     <div id="lyricsSheet" class="sheet">
       <div class="sheet-head">
-        <strong>Letra de la canción</strong>
+        <strong id="lyricsSheetTitle">Song lyrics</strong>
         <button id="closeLyricsSheet" class="icon-chip" type="button">
-          Cerrar
+          Close
         </button>
       </div>
       <div id="lyricsSheetBody" class="sheet-body"></div>
@@ -951,10 +952,10 @@
             style="display: none; background: var(--accent); border-color: var(--accent)"
             type="button"
           >
-            Reproducir
+            Play
           </button>
           <button id="closeBrowseSheet" class="icon-chip" type="button">
-            Cerrar
+            Close
           </button>
         </div>
       </div>
@@ -963,9 +964,9 @@
 
     <div id="pairModal" class="modal-bg">
       <div class="modal-box">
-        <h3 style="margin: 0; font-size: 18px">Vincular con Acustika PC</h3>
-        <p style="margin: 0; font-size: 13px; color: var(--muted)">
-          Escribe el PIN de 6 dígitos que aparece en tu PC o vuelve a escanear el QR.
+        <h3 id="pairModalTitle" style="margin: 0; font-size: 18px">Pair with Acustika PC</h3>
+        <p id="pairModalDesc" style="margin: 0; font-size: 13px; color: var(--muted)">
+          Enter the 6-digit PIN shown on your PC or scan the QR code again.
         </p>
         <input
           id="pinInput"
@@ -982,20 +983,20 @@
           style="padding: 12px; width: 100%"
           type="button"
         >
-          Conectar
+          Connect
         </button>
-        <div style="text-align: center; font-size: 11px; color: var(--muted)">
-          Acustika · por Diego (@0117DIEGO0117)
+        <div id="pairModalCredit" style="text-align: center; font-size: 11px; color: var(--muted)">
+          Acustika · by Diego (@0117DIEGO0117)
         </div>
       </div>
     </div>
 
     <div id="installModal" class="modal-bg">
       <div class="modal-box">
-        <h3 style="margin: 0; font-size: 17px">Usar como app en tu celular</h3>
-        <p style="margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5">
-          <strong>iPhone (Safari):</strong> toca el botón <em>Compartir</em> y luego <strong>Agregar a inicio</strong>.<br /><br />
-          <strong>Android (Chrome):</strong> toca el menú <strong>⋮</strong> y luego <strong>Agregar a pantalla principal</strong>.
+        <h3 id="installModalTitle" style="margin: 0; font-size: 17px">Use as a mobile app</h3>
+        <p id="installModalBody" style="margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5">
+          <strong>iPhone (Safari):</strong> tap the <em>Share</em> button and choose <strong>Add to Home Screen</strong>.<br /><br />
+          <strong>Android (Chrome):</strong> open menu <strong>⋮</strong> and choose <strong>Add to Home screen</strong>.
         </p>
         <button
           id="closeInstallBtn"
@@ -1003,7 +1004,7 @@
           style="padding: 10px; width: 100%"
           type="button"
         >
-          Entendido
+          Got it
         </button>
       </div>
     </div>
@@ -1015,13 +1016,13 @@
           style="font-weight: 700; font-size: 14px; padding: 4px 6px"
         ></div>
         <button id="actPlayNow" class="action-row" type="button">
-          ▶ Reproducir ahora en PC
+          ▶ Play now on PC
         </button>
         <button id="actPlayNext" class="action-row" type="button">
-          ↳ Reproducir a continuación
+          ↳ Play next
         </button>
         <button id="actAddEnd" class="action-row" type="button">
-          ＋ Agregar al final de la cola
+          ＋ Add to end of queue
         </button>
         <button
           id="actCancel"
@@ -1029,7 +1030,7 @@
           style="text-align: center; opacity: 0.7"
           type="button"
         >
-          Cancelar
+          Cancel
         </button>
       </div>
     </div>
@@ -1039,15 +1040,164 @@
     <script>
       const TOKEN_KEY = 'acustika_mobile_jwt';
       const DEVICE_KEY = 'acustika_mobile_device_id';
+      const LANG_KEY = 'acustika_mobile_lang';
+
+      const MOB_COPY = {
+        en: {
+          pageTitle: 'Acustika · Mobile Remote',
+          installApp: 'Install app',
+          noPlayback: 'No playback',
+          pickMusic: 'Pick music in Search or Library',
+          coverAlt: 'Album cover',
+          shuffle: 'Shuffle',
+          previous: 'Previous',
+          playPause: 'Play or pause',
+          next: 'Next',
+          repeat: 'Repeat',
+          dislike: 'Dislike',
+          like: 'Like',
+          viewLyrics: 'View lyrics',
+          immersiveOn: 'Exit PC Immersive',
+          immersiveOff: 'PC Immersive Mode',
+          searchPlaceholder: 'Search songs, artists, albums...',
+          searchBtn: 'Search',
+          searchEmptyHint: 'Type something to search music and play it instantly on your PC.',
+          browseHome: 'Home',
+          browseExplore: 'Explore',
+          browsePlaylists: 'Playlists',
+          browseLiked: 'Liked',
+          browseLibrary: 'Library',
+          queueHeading: 'Up Next Queue',
+          refresh: 'Refresh',
+          clear: 'Clear',
+          navPlayer: 'Player',
+          navSearch: 'Search',
+          navLibrary: 'Library',
+          navQueue: 'Queue',
+          lyricsTitle: 'Song lyrics',
+          close: 'Close',
+          play: 'Play',
+          pairTitle: 'Pair with Acustika PC',
+          pairDesc: 'Enter the 6-digit PIN shown on your PC or scan the QR code again.',
+          connect: 'Connect',
+          credit: 'Acustika · by Diego (@0117DIEGO0117)',
+          installTitle: 'Use as a mobile app',
+          installBody: '<strong>iPhone (Safari):</strong> tap <em>Share</em> then <strong>Add to Home Screen</strong>.<br /><br /><strong>Android (Chrome):</strong> open menu <strong>⋮</strong> then <strong>Add to Home screen</strong>.',
+          gotIt: 'Got it',
+          actPlayNow: '▶ Play now on PC',
+          actPlayNext: '↳ Play next',
+          actAddEnd: '＋ Add to end of queue',
+          cancel: 'Cancel',
+          browserLabel: 'Mobile browser',
+          unauthorized: 'Unauthorized',
+          wrongPin: 'Incorrect PIN',
+          connected: 'Connected to Acustika PC',
+          pcConnErr: 'Could not reach PC',
+          noResults: 'No results found.',
+          optionsAria: 'Options',
+          openAria: 'Open',
+          playingToast: 'Playing: ',
+          cantPlay: 'Could not start playback',
+          searching: 'Searching YouTube Music...',
+          allChip: 'All',
+          searchErr: 'Search failed. Check your connection to the PC.',
+          loading: 'Loading...',
+          loadSectionErr: 'Could not load this section.',
+          loadingSongs: 'Loading songs...',
+          loadContentErr: 'Could not load content.',
+          queueEmpty: 'Queue is empty.',
+          removeTitle: 'Remove',
+          queueErr: 'Failed to load queue.',
+          loadingLyrics: 'Loading lyrics...',
+          noLyrics: 'No lyrics available for this track.',
+          lyricsErr: 'Could not load lyrics.',
+          playingNextToast: 'Queued to play next',
+          addedQueueToast: 'Added to queue',
+          mute: 'Mute',
+        },
+        es: {
+          pageTitle: 'Acustika · Control Móvil',
+          installApp: 'Instalar app',
+          noPlayback: 'Sin reproducción',
+          pickMusic: 'Elige música en Buscar o Biblioteca',
+          coverAlt: 'Portada',
+          shuffle: 'Aleatorio',
+          previous: 'Anterior',
+          playPause: 'Reproducir o pausar',
+          next: 'Siguiente',
+          repeat: 'Repetir',
+          dislike: 'No me gusta',
+          like: 'Me gusta',
+          viewLyrics: 'Ver letra',
+          immersiveOn: 'Salir Inmersivo PC',
+          immersiveOff: 'Modo Inmersivo PC',
+          searchPlaceholder: 'Buscar canciones, artistas, álbumes...',
+          searchBtn: 'Buscar',
+          searchEmptyHint: 'Escribe algo para buscar música y reproducirla al instante en tu PC.',
+          browseHome: 'Inicio',
+          browseExplore: 'Explorar',
+          browsePlaylists: 'Playlists',
+          browseLiked: 'Me gusta',
+          browseLibrary: 'Biblioteca',
+          queueHeading: 'Cola de reproducción',
+          refresh: 'Actualizar',
+          clear: 'Limpiar',
+          navPlayer: 'Reproductor',
+          navSearch: 'Buscar',
+          navLibrary: 'Biblioteca',
+          navQueue: 'Cola',
+          lyricsTitle: 'Letra de la canción',
+          close: 'Cerrar',
+          play: 'Reproducir',
+          pairTitle: 'Vincular con Acustika PC',
+          pairDesc: 'Escribe el PIN de 6 dígitos que aparece en tu PC o vuelve a escanear el QR.',
+          connect: 'Conectar',
+          credit: 'Acustika · por Diego (@0117DIEGO0117)',
+          installTitle: 'Usar como app en tu celular',
+          installBody: '<strong>iPhone (Safari):</strong> toca el botón <em>Compartir</em> y luego <strong>Agregar a inicio</strong>.<br /><br /><strong>Android (Chrome):</strong> toca el menú <strong>⋮</strong> y luego <strong>Agregar a pantalla principal</strong>.',
+          gotIt: 'Entendido',
+          actPlayNow: '▶ Reproducir ahora en PC',
+          actPlayNext: '↳ Reproducir a continuación',
+          actAddEnd: '＋ Agregar al final de la cola',
+          cancel: 'Cancelar',
+          browserLabel: 'Navegador móvil',
+          unauthorized: 'No autorizado',
+          wrongPin: 'PIN incorrecto',
+          connected: 'Conectado a Acustika PC',
+          pcConnErr: 'No se pudo conectar con la PC',
+          noResults: 'No se encontraron resultados.',
+          optionsAria: 'Opciones',
+          openAria: 'Abrir',
+          playingToast: 'Reproduciendo: ',
+          cantPlay: 'No se pudo reproducir',
+          searching: 'Buscando en YouTube Music...',
+          allChip: 'Todo',
+          searchErr: 'Error al buscar. Revisa la conexión con la PC.',
+          loading: 'Cargando...',
+          loadSectionErr: 'No se pudo cargar esta sección.',
+          loadingSongs: 'Cargando canciones...',
+          loadContentErr: 'No se pudo cargar el contenido.',
+          queueEmpty: 'La cola está vacía.',
+          removeTitle: 'Quitar',
+          queueErr: 'Error cargando la cola.',
+          loadingLyrics: 'Cargando letra...',
+          noLyrics: 'No hay letra disponible para esta canción.',
+          lyricsErr: 'No se pudo cargar la letra.',
+          playingNextToast: 'Se reproducirá a continuación',
+          addedQueueToast: 'Agregada a la cola',
+          mute: 'Silencio',
+        },
+      };
 
       const state = {
+        lang: localStorage.getItem(LANG_KEY) === 'es' ? 'es' : 'en',
         token: localStorage.getItem(TOKEN_KEY) || '',
         deviceId:
           localStorage.getItem(DEVICE_KEY) ||
           'mob-' + Math.random().toString(36).slice(2, 10),
         ws: null,
         snapshot: {
-          title: 'Sin reproducción',
+          title: '',
           artist: '',
           album: '',
           videoId: '',
@@ -1074,6 +1224,67 @@
       localStorage.setItem(DEVICE_KEY, state.deviceId);
 
       const $ = (id) => document.getElementById(id);
+      const tr = (key) => (MOB_COPY[state.lang] || MOB_COPY.en)[key] || key;
+
+      function applyMobileLang() {
+        document.documentElement.lang = state.lang;
+        document.title = tr('pageTitle');
+        $('langBtn').textContent = state.lang.toUpperCase();
+        $('installHelpBtn').textContent = tr('installApp');
+        $('coverImg').alt = tr('coverAlt');
+        $('shuffleBtn').title = tr('shuffle');
+        $('prevBtn').title = tr('previous');
+        $('playBtn').title = tr('playPause');
+        $('nextBtn').title = tr('next');
+        $('repeatBtn').title = tr('repeat');
+        $('dislikeBtn').title = tr('dislike');
+        $('likeBtn').title = tr('like');
+        $('lyricsBtn').textContent = tr('viewLyrics');
+        $('searchInput').placeholder = tr('searchPlaceholder');
+        $('searchSubmitBtn').textContent = tr('searchBtn');
+        if ($('searchEmptyHint')) $('searchEmptyHint').textContent = tr('searchEmptyHint');
+        const browseMap = {
+          FEmusic_home: 'browseHome',
+          FEmusic_explore: 'browseExplore',
+          FEmusic_liked_playlists: 'browsePlaylists',
+          FEmusic_liked_videos: 'browseLiked',
+          FEmusic_library_landing: 'browseLibrary',
+        };
+        document.querySelectorAll('#tab-home .chip').forEach((c) => {
+          const k = browseMap[c.dataset.browse];
+          if (k) c.textContent = tr(k);
+        });
+        $('queueHeading').textContent = tr('queueHeading');
+        $('refreshQueueBtn').textContent = tr('refresh');
+        $('clearQueueBtn').textContent = tr('clear');
+        const navMap = {
+          player: 'navPlayer',
+          search: 'navSearch',
+          home: 'navLibrary',
+          queue: 'navQueue',
+        };
+        document.querySelectorAll('.nav-btn').forEach((b) => {
+          const k = navMap[b.dataset.tab];
+          const sp = b.querySelector('span');
+          if (k && sp) sp.textContent = tr(k);
+        });
+        $('lyricsSheetTitle').textContent = tr('lyricsTitle');
+        $('closeLyricsSheet').textContent = tr('close');
+        $('browsePlayAllBtn').textContent = tr('play');
+        $('closeBrowseSheet').textContent = tr('close');
+        $('pairModalTitle').textContent = tr('pairTitle');
+        $('pairModalDesc').textContent = tr('pairDesc');
+        $('pairSubmitBtn').textContent = tr('connect');
+        $('pairModalCredit').textContent = tr('credit');
+        $('installModalTitle').textContent = tr('installTitle');
+        $('installModalBody').innerHTML = tr('installBody');
+        $('closeInstallBtn').textContent = tr('gotIt');
+        $('actPlayNow').textContent = tr('actPlayNow');
+        $('actPlayNext').textContent = tr('actPlayNext');
+        $('actAddEnd').textContent = tr('actAddEnd');
+        $('actCancel').textContent = tr('cancel');
+        renderPlayer();
+      }
 
       function toast(msg) {
         const el = $('toast');
@@ -1095,7 +1306,7 @@
         if (/iPhone/i.test(ua)) return 'iPhone · Safari';
         if (/iPad/i.test(ua)) return 'iPad';
         if (/Android/i.test(ua)) return 'Android · Chrome';
-        return 'Navegador móvil';
+        return tr('browserLabel');
       }
 
       async function api(path, options = {}) {
@@ -1111,7 +1322,7 @@
           state.token = '';
           localStorage.removeItem(TOKEN_KEY);
           showPairModal(true);
-          throw new Error('No autorizado');
+          throw new Error(tr('unauthorized'));
         }
         if (res.status === 204) return null;
         if (!res.ok) {
@@ -1139,7 +1350,7 @@
           });
           if (!res.ok) {
             const msg = await res.text();
-            $('pairError').textContent = msg || 'PIN incorrecto';
+            $('pairError').textContent = msg || tr('wrongPin');
             showPairModal(true);
             return false;
           }
@@ -1147,12 +1358,12 @@
           state.token = data.token;
           localStorage.setItem(TOKEN_KEY, state.token);
           showPairModal(false);
-          toast('Conectado a Acustika PC');
+          toast(tr('connected'));
           connectRealtime();
           loadHome('FEmusic_home');
           return true;
         } catch {
-          $('pairError').textContent = 'No se pudo conectar con la PC';
+          $('pairError').textContent = tr('pcConnErr');
           showPairModal(true);
           return false;
         }
@@ -1160,11 +1371,10 @@
 
       function renderPlayer() {
         const s = state.snapshot;
-        $('songTitle').textContent = s.title || 'Sin reproducción';
+        $('songTitle').textContent = s.title || tr('noPlayback');
         $('songArtist').textContent =
-          [s.artist, s.album].filter(Boolean).join(' · ') ||
-          'Elige música en Buscar o Biblioteca';
-        $('miniTitle').textContent = s.title || 'Sin reproducción';
+          [s.artist, s.album].filter(Boolean).join(' · ') || tr('pickMusic');
+        $('miniTitle').textContent = s.title || tr('noPlayback');
         $('miniArtist').textContent = s.artist || 'Acustika PC';
 
         if (s.imageSrc) {
@@ -1201,7 +1411,7 @@
         if (!state.adjustingVol) {
           const vol = Math.max(0, Math.min(100, Math.round(s.volume ?? 80)));
           $('volSlider').value = String(vol);
-          $('volVal').textContent = s.muted ? 'Mute' : vol + '%';
+          $('volVal').textContent = s.muted ? tr('mute') : vol + '%';
         }
 
         $('likeBtn').classList.toggle('active', s.likeState === 'LIKE');
@@ -1216,8 +1426,8 @@
           Boolean(s.immersiveActive),
         );
         $('immersiveBtn').textContent = s.immersiveActive
-          ? 'Salir Inmersivo PC'
-          : 'Modo Inmersivo PC';
+          ? tr('immersiveOn')
+          : tr('immersiveOff');
 
         if ($('lyricsSheet').classList.contains('open')) {
           highlightActiveLyric();
@@ -1316,7 +1526,7 @@
         container.innerHTML = '';
         if (!sections || !sections.length) {
           container.innerHTML =
-            '<div class="empty-hint">No se encontraron resultados.</div>';
+            `<div class="empty-hint">${escapeHtml(tr('noResults'))}</div>`;
           return;
         }
 
@@ -1363,8 +1573,8 @@
                 </div>
                 ${
                   item.videoId
-                    ? '<button class="item-act" type="button" aria-label="Opciones">⋮</button>'
-                    : '<button class="item-act" type="button" aria-label="Abrir">›</button>'
+                    ? `<button class="item-act" type="button" aria-label="${escapeHtml(tr('optionsAria'))}">⋮</button>`
+                    : `<button class="item-act" type="button" aria-label="${escapeHtml(tr('openAria'))}">›</button>`
                 }
               `;
               row.onclick = (e) => {
@@ -1406,9 +1616,9 @@
               params: item.params,
             }),
           });
-          toast('Reproduciendo: ' + item.title);
+          toast(tr('playingToast') + item.title);
         } catch {
-          toast('No se pudo reproducir');
+          toast(tr('cantPlay'));
         }
       }
 
@@ -1423,7 +1633,7 @@
         state.lastQuery = query.trim();
         state.lastParams = params;
         $('searchResults').innerHTML =
-          '<div class="empty-hint">Buscando en YouTube Music...</div>';
+          `<div class="empty-hint">${escapeHtml(tr('searching'))}</div>`;
         try {
           const data = await api('/api/search', {
             method: 'POST',
@@ -1435,7 +1645,7 @@
             const allBtn = document.createElement('button');
             allBtn.className = 'chip active';
             allBtn.type = 'button';
-            allBtn.textContent = 'Todo';
+            allBtn.textContent = tr('allChip');
             allBtn.onclick = () => {
               document
                 .querySelectorAll('#searchChips .chip')
@@ -1463,13 +1673,13 @@
           renderBrowseItems($('searchResults'), data.sections, false);
         } catch {
           $('searchResults').innerHTML =
-            '<div class="empty-hint">Error al buscar. Revisa la conexión con la PC.</div>';
+            `<div class="empty-hint">${escapeHtml(tr('searchErr'))}</div>`;
         }
       }
 
       async function loadHome(browseId) {
         $('homeContent').innerHTML =
-          '<div class="empty-hint">Cargando...</div>';
+          `<div class="empty-hint">${escapeHtml(tr('loading'))}</div>`;
         try {
           const data = await api('/api/browse', {
             method: 'POST',
@@ -1482,14 +1692,14 @@
           );
         } catch {
           $('homeContent').innerHTML =
-            '<div class="empty-hint">No se pudo cargar esta sección.</div>';
+            `<div class="empty-hint">${escapeHtml(tr('loadSectionErr'))}</div>`;
         }
       }
 
       async function openBrowseDrilldown(browseId, fallbackTitle) {
-        $('browseSheetTitle').textContent = fallbackTitle || 'Cargando...';
+        $('browseSheetTitle').textContent = fallbackTitle || tr('loading');
         $('browseSheetBody').innerHTML =
-          '<div class="empty-hint">Cargando canciones...</div>';
+          `<div class="empty-hint">${escapeHtml(tr('loadingSongs'))}</div>`;
         $('browseSheet').classList.add('open');
         state.browsePlaySpec = null;
 
@@ -1513,7 +1723,7 @@
           renderBrowseItems($('browseSheetBody'), data.sections, false);
         } catch {
           $('browseSheetBody').innerHTML =
-            '<div class="empty-hint">No se pudo cargar el contenido.</div>';
+            `<div class="empty-hint">${escapeHtml(tr('loadContentErr'))}</div>`;
         }
       }
 
@@ -1523,7 +1733,7 @@
           const el = $('queueList');
           el.innerHTML = '';
           if (!items || !items.length) {
-            el.innerHTML = '<div class="empty-hint">La cola está vacía.</div>';
+            el.innerHTML = `<div class="empty-hint">${escapeHtml(tr('queueEmpty'))}</div>`;
             return;
           }
           for (const item of items) {
@@ -1537,7 +1747,7 @@
                   [item.artist, item.duration].filter(Boolean).join(' · '),
                 )}</div>
               </div>
-              <button class="item-act" type="button" title="Quitar">✕</button>
+              <button class="item-act" type="button" title="${escapeHtml(tr('removeTitle'))}">✕</button>
             `;
             row.onclick = async (e) => {
               if (e.target.closest('.item-act')) {
@@ -1559,13 +1769,13 @@
           }
         } catch {
           $('queueList').innerHTML =
-            '<div class="empty-hint">Error cargando la cola.</div>';
+            `<div class="empty-hint">${escapeHtml(tr('queueErr'))}</div>`;
         }
       }
 
       async function loadLyrics() {
         $('lyricsSheetBody').innerHTML =
-          '<div class="empty-hint">Cargando letra...</div>';
+          `<div class="empty-hint">${escapeHtml(tr('loadingLyrics'))}</div>`;
         try {
           const data = await api('/api/lyrics');
           state.lyricsData = data;
@@ -1595,11 +1805,11 @@
             body.appendChild(pre);
           } else {
             body.innerHTML =
-              '<div class="empty-hint">No hay letra disponible para esta canción.</div>';
+              `<div class="empty-hint">${escapeHtml(tr('noLyrics'))}</div>`;
           }
         } catch {
           $('lyricsSheetBody').innerHTML =
-            '<div class="empty-hint">No se pudo cargar la letra.</div>';
+            `<div class="empty-hint">${escapeHtml(tr('lyricsErr'))}</div>`;
         }
       }
 
@@ -1721,7 +1931,7 @@
             position: 'INSERT_AFTER_CURRENT_VIDEO',
           }),
         });
-        toast('Se reproducirá a continuación');
+        toast(tr('playingNextToast'));
       };
       $('actAddEnd').onclick = async () => {
         $('actionPopup').classList.remove('open');
@@ -1734,9 +1944,14 @@
             position: 'INSERT_AT_END',
           }),
         });
-        toast('Agregada a la cola');
+        toast(tr('addedQueueToast'));
       };
 
+      $('langBtn').onclick = () => {
+        state.lang = state.lang === 'es' ? 'en' : 'es';
+        localStorage.setItem(LANG_KEY, state.lang);
+        applyMobileLang();
+      };
       $('pairSubmitBtn').onclick = () => pairWithPin($('pinInput').value);
       $('pinInput').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') pairWithPin($('pinInput').value);
@@ -1765,6 +1980,7 @@
       }, 1000);
 
       (async function init() {
+        applyMobileLang();
         const urlParams = new URLSearchParams(location.search);
         const qrPin = urlParams.get('pair');
         if (qrPin) {
